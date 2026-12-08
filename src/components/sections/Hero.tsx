@@ -15,7 +15,7 @@ export default function Hero() {
     <section
       id="top"
       aria-label="Introduction"
-      className="relative flex min-h-[100svh] items-center overflow-hidden"
+      className="relative flex min-h-[100svh] items-center overflow-x-clip"
     >
       {/* Decorative layers: grid + WebGL scene */}
       <div aria-hidden className="grid-backdrop absolute inset-0" />
@@ -35,11 +35,11 @@ export default function Hero() {
             {profile.location} · 10 years of experience
           </p>
 
-          <h1
-            data-reveal
-            className="font-display text-ink text-5xl leading-[1.02] font-bold tracking-tight sm:text-7xl"
-          >
-            Syed Ahsan <span className="text-iridescent">Ali</span>
+          {/* Cinematic masked reveal: the name rises out of a clipping box. */}
+          <h1 className="font-display text-ink overflow-hidden pb-2 text-[3.25rem] leading-[1.0] font-bold tracking-[-0.04em] sm:text-7xl lg:text-[5.25rem]">
+            <span className="block" data-reveal="mask">
+              Syed Ahsan <span className="text-iridescent">Ali</span>
+            </span>
           </h1>
 
           {/* Title, split into a lead role + supporting roles */}

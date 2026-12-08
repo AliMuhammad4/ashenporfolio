@@ -49,6 +49,11 @@ export default function Navbar() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4">
+      {/* Soft fade so content scrolling underneath never shows in the gap above the pill. */}
+      <div
+        aria-hidden
+        className="from-pearl via-pearl/85 pointer-events-none absolute inset-x-0 top-0 -z-10 h-24 bg-gradient-to-b to-transparent"
+      />
       <nav
         aria-label="Primary"
         className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-4 py-2.5 transition-all duration-500 ${

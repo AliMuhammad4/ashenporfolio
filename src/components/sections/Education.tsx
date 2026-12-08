@@ -15,7 +15,8 @@ export default function Education() {
     >
       <SectionHeading
         id="education-title"
-        eyebrow="05 — Education"
+        index="05"
+        eyebrow="Education"
         title="Foundations in"
         accent="computer science."
       />

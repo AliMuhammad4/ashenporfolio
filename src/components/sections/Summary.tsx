@@ -16,7 +16,8 @@ export default function Summary() {
     >
       <SectionHeading
         id="summary-title"
-        eyebrow="01 — Summary"
+        index="01"
+        eyebrow="Summary"
         title="Engineering leadership,"
         accent="end to end."
       />

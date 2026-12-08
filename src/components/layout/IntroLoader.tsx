@@ -14,7 +14,7 @@
 import { useEffect, useState } from "react";
 import { LoaderParticles } from "@/components/three";
 
-const SHOW_MS = 2200; // ← how long the intro stays before fading
+const SHOW_MS = 2900; // ← how long the intro stays before fading
 const FADE_MS = 650;
 
 export default function IntroLoader() {

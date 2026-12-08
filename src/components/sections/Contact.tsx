@@ -50,7 +50,8 @@ export default function Contact() {
     >
       <SectionHeading
         id="contact-title"
-        eyebrow="06 — Contact"
+        index="06"
+        eyebrow="Contact"
         title="Let's build something"
         accent="remarkable."
         intro="Open to senior engineering and technical leadership roles. The fastest way to reach me is email or LinkedIn."

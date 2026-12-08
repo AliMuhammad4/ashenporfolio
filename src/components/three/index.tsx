@@ -11,8 +11,8 @@ import dynamic from "next/dynamic";
 /** Full-page flowing pastel shader background. */
 export const FlowBackground = dynamic(() => import("./FlowBackground"), { ssr: false });
 
-/** Hero glass knot + particles + bloom. */
-export const HeroScene = dynamic(() => import("./HeroScene"), { ssr: false });
+/** Hero atom: glass nucleus, electron orbits, comet trails, pulse waves. */
+export const AtomScene = dynamic(() => import("./AtomScene"), { ssr: false });
 
 /** Interactive draggable skills globe. */
 export const SkillsSphere = dynamic(() => import("./SkillsSphere"), { ssr: false });

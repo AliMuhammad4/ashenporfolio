@@ -71,6 +71,16 @@ export interface Project {
   url?: string;
 }
 
+/** A bento-grid highlight (only facts stated on the resume). */
+export interface Highlight {
+  /** Short label, e.g. "Leadership". */
+  kicker: string;
+  title: string;
+  description: string;
+  /** Visual size in the bento grid. */
+  size: "lg" | "md" | "sm";
+}
+
 /** An education entry. */
 export interface Education {
   degree: string;
@@ -406,3 +416,52 @@ export const education: Education[] = [
 
 /** Date shown in sitemap.ts as lastModified (static, so builds stay deterministic). */
 export const lastUpdated = "2026-12-08";
+
+/**
+ * Bento-grid highlights. Every statement is taken from the resume
+ * (summary, experience bullets and project descriptions).
+ */
+export const highlights: Highlight[] = [
+  {
+    kicker: "Leadership",
+    title: "Built and led teams of 25+",
+    description:
+      "At Mettlesol, built, mentored, and managed cross-functional teams of 25+ engineers, designers, QA specialists, and department heads.",
+    size: "lg",
+  },
+  {
+    kicker: "AI",
+    title: "Modular RAG chatbot architecture",
+    description:
+      "Designed and implemented a modular RAG-based chatbot architecture inspired by LangGraph, enabling rapid creation of domain-specific bots.",
+    size: "md",
+  },
+  {
+    kicker: "Cloud & DevOps",
+    title: "AWS infrastructure & GitHub Actions CI/CD",
+    description:
+      "Managed EC2, ECS, Lambda, S3, CloudFront, RDS, SNS, and API Gateway; established CI/CD with automated testing, deployment, and rollback.",
+    size: "md",
+  },
+  {
+    kicker: "Conversational AI",
+    title: "AI-to-human handoff & live transcription",
+    description:
+      "Delivered production-grade conversational AI with seamless AI-to-human agent handoff and live call/chat transcription.",
+    size: "sm",
+  },
+  {
+    kicker: "Government scale",
+    title: "PITB Call Center Transformation",
+    description:
+      "Solution Architect and Full-Stack Lead on a large-scale government call center modernization program.",
+    size: "sm",
+  },
+  {
+    kicker: "Frontend",
+    title: "Architecture & performance",
+    description:
+      "Proven expertise in frontend architecture, component-driven design, and performance optimization across complex systems.",
+    size: "sm",
+  },
+];

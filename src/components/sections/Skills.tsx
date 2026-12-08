@@ -39,7 +39,8 @@ export default function Skills() {
     >
       <SectionHeading
         id="skills-title"
-        eyebrow="02 — Skills"
+        index="02"
+        eyebrow="Skills"
         title="A full-stack toolkit,"
         accent="architected."
         intro="Drag the globe to explore. Hover a skill on either side to light it up."

@@ -29,15 +29,23 @@ Next.js 16 notes: `ssr: false` in `next/dynamic` is only allowed inside a **Clie
 - Glassmorphism cards: white @ 60–70 % opacity, `backdrop-blur`, 1 px white border, soft blue/violet coloured shadows.
 - Lots of whitespace, rounded-3xl corners, thin glowing outlines. Futuristic but clean and airy — never murky.
 
-## Three.js & motion (the "wow" layer)
+## Three.js & motion — ATOM / NUCLEUS THEME (the "wow" layer)
 
-1. **Intro loader (< 2.5 s, once per session):** thousands of pastel particles fly in from a scattered cloud and assemble into the name "SYED AHSAN ALI" (sample the text from an off-screen 2D canvas, interpolate start→target in a vertex shader with per-particle stagger). Pure-CSS fallback fade so the page is never blocked.
-2. **Hero:** an **iridescent glass torus-knot** (`MeshTransmissionMaterial`: transmission 1, chromatic aberration, iridescence, temporal distortion) lit by an in-scene `<Environment>` made of `Lightformer`s (no HDR downloads), orbited by small iridescent pearls, inside a twinkling **pastel particle field** (custom point-sprite shader). **Mouse parallax** tilts the scene; a **scroll morph** shrinks, lifts, spins and distorts the knot as you leave the hero. Subtle high-threshold **Bloom** (desktop only).
-3. **Flowing light background:** a fixed full-screen fragment shader (domain-warped fbm noise) producing soft pastel "silk" on white; its palette **eases to a new colour set per section**.
-4. **Skills globe:** ~30 skill labels on a Fibonacci sphere around a glowing wireframe core; **drag to rotate** (OrbitControls, no zoom/pan), auto-rotate when idle, far-side labels fade, **hover highlights** a label — and the matching HTML skill chips light up too (shared state, both directions). Labels drawn on 2D canvases → crisp textures, no font downloads. Touch devices: no drag so the page scrolls.
-5. **Experience timeline:** a vertical glowing gradient **beam that draws itself with scroll** (ScrollTrigger scrub) with a comet head; each role's node lights up as the beam passes; cards alternate left/right on desktop.
-6. **Projects:** 3D **tilt cards** (perspective rotateX/Y following the pointer, inner content lifted with translateZ) with a **holographic sheen** that tracks the cursor.
-7. **Micro-interactions:** magnetic CTA buttons (GSAP quickTo + elastic return), soft iridescent **cursor trail** (2D canvas, desktop only), scroll-reveal (fade + blur + rise), **animated stat counters**: 10+ years · 25+ engineers led · <10 min bot deployment · 7 featured projects.
+1. **Hero — a living 3D ATOM (the centrepiece):**
+   - **Nucleus:** a cluster of iridescent glass spheres (protons/neutrons, instanced) in soft blue/cyan/violet pastels that breathe softly.
+   - **Energy-field halo:** custom fresnel-rim + animated plasma shader with iridescent colour cycling.
+   - **Orbits:** 4 tilted elliptical rings (thin tubes) with travelling light streaks (custom shader).
+   - **Electrons:** glowing pearls racing along the orbits leaving **comet trails**; they speed up when the cursor is near the atom.
+   - **Quantum dust:** drifting spark particles around the atom.
+   - **Pulse waves:** hovering or clicking the atom sends expanding energy rings outward.
+   - Mouse parallax/rotation; soft high-threshold bloom tuned for a light background.
+2. **Scroll storytelling (GSAP ScrollTrigger → shared atom state, not CSS fades):** on desktop the atom canvas is a fixed page-wide layer; as you scroll through Summary → Skills → Experience the orbits expand, the nucleus **splits into two lobes and recombines**, the atom dims so text stays readable and **dissolves before Projects**. Phones keep the atom in the hero only.
+3. **Intro:** particles **condense into a nucleus**, an **energy burst** fires, then particles resolve into the name "SYED AHSAN ALI" while electron orbits spin up around it.
+4. **Flowing light background:** a fixed full-screen fragment shader (domain-warped fbm noise) producing soft pastel "silk" on white; its palette **eases to a new colour set per section**.
+5. **Skills atom-globe:** ~30 skill labels on a Fibonacci sphere around a mini atom core (instanced nucleon cluster + 3 tilted electron orbits); **drag to rotate** (OrbitControls, no zoom/pan), auto-rotate when idle, far-side labels fade, **hover highlights** a label — and the matching HTML skill chips light up too (shared state, both directions). Labels drawn on 2D canvases → crisp textures, no font downloads. Touch devices: no drag so the page scrolls.
+6. **Experience timeline:** a vertical glowing gradient **beam that draws itself with scroll** (ScrollTrigger scrub) with a comet head; each role's node lights up as the beam passes; cards alternate left/right on desktop.
+7. **Projects:** 3D **tilt cards** (perspective rotateX/Y following the pointer, inner content lifted with translateZ) with a **holographic sheen** that tracks the cursor.
+8. **Micro-interactions:** magnetic CTA buttons (GSAP quickTo + elastic return), soft iridescent **cursor trail** (2D canvas, desktop only), cinematic section reveals (masked heading reveals, blur-to-sharp rises, staggered groups), **animated stat counters**: 10+ years · 25+ engineers led · <10 min bot deployment · 7 featured projects.
 
 **Performance rules:** lazy-mount canvases near the viewport, pause render loops off-screen (`frameloop="never"`), cap DPR at 2, lighter scenes on mobile (fewer particles, cheaper glass, no bloom), honour `prefers-reduced-motion` with static fallbacks, mutate uniforms through the material ref inside `useFrame` (not the props object), aim for 60 fps and Lighthouse 90+.
 
@@ -48,6 +56,14 @@ Next.js 16 notes: `ssr: false` in `next/dynamic` is only allowed inside a **Clie
 - **Download Resume (PDF)** button (`/public/Syed-Ahsan-Ali-Resume.pdf`).
 - Metadata API (title template, description, keywords, canonical), Open Graph + Twitter card, generated `opengraph-image`, **JSON-LD Person** schema, `sitemap.ts`, `robots.ts`, `NEXT_PUBLIC_SITE_URL` for absolute URLs.
 - Accessibility: skip link, visible focus rings, keyboard-navigable navbar and menu, `aria-current` on the active link, `aria-hidden` on decorative canvases, alt text.
+
+## Overall polish (v2)
+
+- Refined type scale (large tight-tracked display headings), generous section spacing, numbered eyebrows with orbit-dot motif.
+- **Bento-grid Highlights** section (resume facts only: 25+ team, RAG architecture, AWS/CI-CD, conversational AI, PITB government programme, frontend architecture) with animated gradient borders and atom line-art.
+- **Tech marquee** + brand logos on skill/project chips via `simple-icons` (inline SVG, bundled).
+- **Featured project** with a large split visual (CSS atom artwork) + grid of tilt cards with cursor-following holographic glare.
+- **Scroll progress bar**, refined footer (CTA band, gradient watermark name, quick links), pearl fade above the sticky navbar, pixel-checked mobile layouts.
 
 ## Architecture & code quality
 

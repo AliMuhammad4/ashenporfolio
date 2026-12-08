@@ -67,7 +67,8 @@ export default function Experience() {
     >
       <SectionHeading
         id="experience-title"
-        eyebrow="03 — Experience"
+        index="03"
+        eyebrow="Experience"
         title="A decade of"
         accent="shipping & leading."
         intro="From intern to co-founder and technical lead — six roles, one through-line: building products that scale."

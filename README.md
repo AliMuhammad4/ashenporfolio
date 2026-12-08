@@ -44,11 +44,11 @@ src/
 │  ├─ sitemap.ts · robots.ts · opengraph-image.tsx · icon.svg
 ├─ components/
 │  ├─ layout/                # Navbar, Footer, IntroLoader, SmoothScroll, CursorTrail, BackgroundLayer
-│  ├─ sections/              # Hero, Summary, Skills, Experience, Projects, Education, Contact
+│  ├─ sections/              # Hero, Summary, Highlights (bento), TechMarquee, Skills, Experience, Projects, Education, Contact
 │  ├─ ui/                    # MagneticButton, TiltCard, Counter, SectionHeading
 │  └─ three/                 # WebGL scenes (client-only, lazy-loaded)
 │     ├─ index.tsx           # next/dynamic(ssr:false) entry points
-│     ├─ HeroScene.tsx       # Glass torus-knot + particles + bloom
+│     ├─ AtomScene.tsx       # Atom: glass nucleus, electron orbits, comet trails, pulse waves
 │     ├─ SkillsSphere.tsx    # Draggable 3D skills globe
 │     ├─ FlowBackground.tsx  # Full-page flowing pastel shader
 │     ├─ LoaderParticles.tsx # Particles assembling the name
@@ -60,17 +60,17 @@ src/
 
 ## The 3D & motion layer
 
-| Effect                | File                                              | Notes                                                                                              |
-| --------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Intro loader          | `three/LoaderParticles.tsx`                       | Particles fly in and form the name; once per session; CSS fallback fade                            |
-| Hero glass knot       | `three/HeroScene.tsx`                             | `MeshTransmissionMaterial` with iridescence; mouse parallax; scroll morph (shrinks/spins/distorts) |
-| Particle field        | `three/HeroScene.tsx` + `shaders/particles.ts`    | Pastel twinkling sprites                                                                           |
-| Bloom                 | `three/HeroScene.tsx`                             | High-threshold, desktop only                                                                       |
-| Flowing background    | `three/FlowBackground.tsx`                        | Domain-warped fbm shader; palette shifts per section                                               |
-| Skills globe          | `three/SkillsSphere.tsx`                          | Drag to rotate, hover to highlight (linked with the HTML chips)                                    |
-| Experience timeline   | `sections/Experience.tsx`                         | Scroll-scrubbed glowing beam; nodes light up                                                       |
-| Project cards         | `ui/TiltCard.tsx` + `.holo` CSS                   | 3D tilt + holographic sheen following the cursor                                                   |
-| Magnetic CTAs, cursor | `ui/MagneticButton.tsx`, `layout/CursorTrail.tsx` | Desktop only                                                                                       |
+| Effect                | File                                              | Notes                                                                                                                                                                                     |
+| --------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Intro loader          | `three/LoaderParticles.tsx`                       | Particles condense into a nucleus → energy burst → form the name while electron orbits spin up                                                                                            |
+| Hero atom             | `three/AtomScene.tsx` + `shaders/atom.ts`         | Glass nucleon cluster, energy-field halo (fresnel/plasma), 4 tilted electron orbits with light streaks & comet trails, hover/click pulse waves, mouse parallax, cursor-proximity speed-up |
+| Scroll story          | `layout/AtomScrollSync.tsx` + `lib/atomState.ts`  | GSAP ScrollTrigger → orbits expand, nucleus splits & recombines, atom fades before Projects (desktop; fixed background layer)                                                             |
+| Bloom                 | `three/AtomScene.tsx`                             | Soft, high-threshold bloom tuned for a light background, desktop only                                                                                                                     |
+| Flowing background    | `three/FlowBackground.tsx`                        | Domain-warped fbm shader; palette shifts per section                                                                                                                                      |
+| Skills globe          | `three/SkillsSphere.tsx`                          | Drag to rotate, hover to highlight (linked with the HTML chips)                                                                                                                           |
+| Experience timeline   | `sections/Experience.tsx`                         | Scroll-scrubbed glowing beam; nodes light up                                                                                                                                              |
+| Project cards         | `ui/TiltCard.tsx` + `.holo` CSS                   | 3D tilt + holographic sheen following the cursor                                                                                                                                          |
+| Magnetic CTAs, cursor | `ui/MagneticButton.tsx`, `layout/CursorTrail.tsx` | Desktop only                                                                                                                                                                              |
 
 **Performance & accessibility:** every canvas is `next/dynamic` with `ssr:false`, DPR is capped at 2, scenes pause when off-screen, phones get lighter scenes (fewer particles, no bloom, no drag), and `prefers-reduced-motion` swaps all WebGL/animation for static fallbacks. All text is real semantic HTML (one `<h1>`, `<section>`s, lists) so ATS parsers and search engines read everything.
 

@@ -15,7 +15,17 @@
 import { OrbitControls } from "@react-three/drei";
 import { Canvas, type ThreeEvent, useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
-import { CanvasTexture, type Group, type Sprite, SRGBColorSpace, Vector3 } from "three";
+import {
+  Color,
+  CanvasTexture,
+  type Group,
+  InstancedMesh,
+  Object3D,
+  type Sprite,
+  SRGBColorSpace,
+  Vector3,
+} from "three";
+import { useEffect } from "react";
 
 /** Props for the skills sphere. */
 export interface SkillsSphereProps {
@@ -139,35 +149,83 @@ function Label({ text, position, active, onHover }: LabelProps) {
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
- * Glowing core (wireframe icosahedron + inner pearl + dotted shell)
+ * Core: mini ATOM — instanced nucleon cluster, energy glow, three tilted electron orbits
  * ───────────────────────────────────────────────────────────────────────── */
 
 function Core() {
   const group = useRef<Group>(null);
-  useFrame((_, delta) => {
-    if (group.current) group.current.rotation.y -= delta * 0.15; // counter-spin
+  const ring1 = useRef<Group>(null);
+  const ring2 = useRef<Group>(null);
+  const ring3 = useRef<Group>(null);
+  const nucleons = useRef<InstancedMesh>(null);
+
+  // Small cluster of nucleons (instanced → one draw call).
+  const cluster = useMemo(() => {
+    const pts: [Vector3, string][] = [];
+    const colors = ["#3B82F6", "#06B6D4", "#8B5CF6", "#0EA5E9"];
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2;
+      const r = i === 0 ? 0 : 0.3;
+      pts.push([new Vector3(Math.cos(a) * r, Math.sin(a) * r, ((i % 3) - 1) * 0.12), colors[i % 4]]);
+    }
+    return pts;
+  }, []);
+  const dummy = useMemo(() => new Object3D(), []);
+
+  useEffect(() => {
+    cluster.forEach(([, c], i) => nucleons.current?.setColorAt(i, new Color(c)));
+    if (nucleons.current?.instanceColor) nucleons.current.instanceColor.needsUpdate = true;
+  }, [cluster]);
+
+  useFrame(({ clock }, delta) => {
+    const t = clock.elapsedTime;
+    if (group.current) group.current.rotation.y -= delta * 0.1;
+    // Each orbit ring precesses at its own speed.
+    if (ring1.current) ring1.current.rotation.z += delta * 0.25;
+    if (ring2.current) ring2.current.rotation.z -= delta * 0.18;
+    if (ring3.current) ring3.current.rotation.x += delta * 0.2;
+    const mesh = nucleons.current;
+    if (mesh) {
+      cluster.forEach(([p], i) => {
+        dummy.position.copy(p);
+        dummy.scale.setScalar(1 + Math.sin(t * 1.6 + i) * 0.05);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(i, dummy.matrix);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+    }
   });
+
+  const ring = (ref: React.RefObject<Group | null>, rot: [number, number, number], color: string) => (
+    <group ref={ref} rotation={rot}>
+      <mesh scale={[1, 0.38, 1]}>
+        <torusGeometry args={[1.75, 0.012, 8, 160]} />
+        <meshBasicMaterial color={color} transparent opacity={0.7} toneMapped={false} />
+      </mesh>
+      {/* electron on the ring */}
+      <mesh position={[1.75, 0, 0]}>
+        <sphereGeometry args={[0.07, 16, 16]} />
+        <meshBasicMaterial color={color} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+
   return (
     <group ref={group}>
+      {/* Nucleus cluster */}
+      <instancedMesh ref={nucleons} args={[undefined, undefined, cluster.length]}>
+        <sphereGeometry args={[0.24, 32, 32]} />
+        <meshPhysicalMaterial color="#FFFFFF" roughness={0.15} clearcoat={1} iridescence={1} />
+      </instancedMesh>
+      {/* Energy glow around the nucleus */}
       <mesh>
-        <icosahedronGeometry args={[1.35, 1]} />
-        <meshBasicMaterial color="#3B82F6" wireframe transparent opacity={0.22} />
+        <sphereGeometry args={[0.85, 32, 32]} />
+        <meshBasicMaterial color="#A5B4FC" transparent opacity={0.12} depthWrite={false} />
       </mesh>
-      <mesh>
-        <sphereGeometry args={[0.55, 48, 48]} />
-        <meshPhysicalMaterial
-          color="#E0F2FE"
-          emissive="#38BDF8"
-          emissiveIntensity={0.6}
-          roughness={0.15}
-          iridescence={1}
-          clearcoat={1}
-        />
-      </mesh>
-      <points>
-        <sphereGeometry args={[RADIUS * 0.92, 36, 24]} />
-        <pointsMaterial color="#8B5CF6" size={0.025} transparent opacity={0.35} depthWrite={false} />
-      </points>
+      {/* Three tilted electron orbits */}
+      {ring(ring1, [1.1, 0, 0.3], "#3B82F6")}
+      {ring(ring2, [1.1, 0, 0.3 + Math.PI / 3], "#06B6D4")}
+      {ring(ring3, [0.4, 0.6, 0], "#8B5CF6")}
     </group>
   );
 }
