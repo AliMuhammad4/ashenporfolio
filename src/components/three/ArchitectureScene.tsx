@@ -66,8 +66,23 @@ interface Tier {
 }
 
 const SLAB_H = 0.16;
-const GAP = 0.95; // vertical distance between tiers (assembled)
+/**
+ * Vertical distance between tiers (assembled). v5: bumped 0.95 → 1.6 so the
+ * stack breathes — labels of neighbouring tiers never touch.
+ */
+const GAP = 2.0;
+/** Extra vertical spread per tier index in the exploded (skills) view. */
+const EXPLODE = 0.7;
 
+/*
+ * Layout rules (v5 "spacious" pass)
+ *  - Blocks inside a tier sit on a wide grid so their centre labels (which
+ *    project to ~90px wide chips) can't overlap on screen: neighbours are at
+ *    least ~2 world units apart along X (a diagonal on screen, so the chips
+ *    also separate vertically).
+ *  - Blocks are shallow in Z so a tier never covers the labels of the tier
+ *    beneath it.
+ */
 const TIERS: Tier[] = [
   {
     id: "cloud",
@@ -79,8 +94,8 @@ const TIERS: Tier[] = [
         tip: "EC2, ECS, Lambda, S3, CloudFront, RDS — Senarios",
         x: 0,
         z: 0,
-        w: 4.2,
-        d: 4.2,
+        w: 5.2,
+        d: 3.4,
         accent: "#06B6D4",
       },
     ],
@@ -93,22 +108,14 @@ const TIERS: Tier[] = [
       {
         label: "PostgreSQL",
         tip: "PITB Call Center, FlexAgents, CyGov",
-        x: -1.25,
+        x: -2,
         z: 0,
-        w: 1.15,
-        d: 2.6,
+        w: 1.3,
+        d: 1.7,
         accent: "#3B82F6",
       },
-      { label: "MongoDB", tip: "SalesKik CRM, CyGov", x: 0, z: 0, w: 1.15, d: 2.6, accent: "#10B981" },
-      {
-        label: "Elasticsearch",
-        tip: "Data & Search skills",
-        x: 1.25,
-        z: 0,
-        w: 1.15,
-        d: 2.6,
-        accent: "#06B6D4",
-      },
+      { label: "MongoDB", tip: "SalesKik CRM, CyGov", x: 0, z: 0, w: 1.3, d: 1.7, accent: "#10B981" },
+      { label: "Elasticsearch", tip: "Data & Search skills", x: 2, z: 0, w: 1.3, d: 1.7, accent: "#06B6D4" },
     ],
   },
   {
@@ -117,21 +124,21 @@ const TIERS: Tier[] = [
     y: GAP * 2,
     blocks: [
       {
-        label: "LLM · OpenAI",
+        label: "LLM",
         tip: "ITCurves Ride Booking — Python, NER, OpenAI LLMs",
-        x: -0.85,
+        x: -1.2,
         z: 0,
-        w: 1.55,
-        d: 2.4,
+        w: 1.7,
+        d: 1.7,
         accent: "#8B5CF6",
       },
       {
         label: "RAG",
         tip: "FlexAgents — modular RAG architecture (LangGraph-inspired)",
-        x: 0.85,
+        x: 1.2,
         z: 0,
-        w: 1.55,
-        d: 2.4,
+        w: 1.7,
+        d: 1.7,
         accent: "#A78BFA",
       },
     ],
@@ -140,50 +147,42 @@ const TIERS: Tier[] = [
     id: "services",
     name: "Microservices",
     y: GAP * 3,
+    // 2 × 2 grid (5 → 4 blocks: "Access" dropped for breathing room)
     blocks: [
       {
         label: "Agents",
         tip: "PITB Call Center — agent management",
-        x: -1.35,
-        z: -0.7,
-        w: 1.2,
-        d: 1.1,
+        x: -1.25,
+        z: -0.75,
+        w: 1.5,
+        d: 1.0,
         accent: "#6366F1",
       },
       {
         label: "Calls",
         tip: "PITB Call Center — call handling & real-time call state",
-        x: 0,
-        z: -0.7,
-        w: 1.2,
-        d: 1.1,
+        x: 1.25,
+        z: -0.75,
+        w: 1.5,
+        d: 1.0,
         accent: "#6366F1",
       },
       {
         label: "QA",
         tip: "PITB Call Center — QA evaluation & automated QA workflows",
-        x: 1.35,
-        z: -0.7,
-        w: 1.2,
-        d: 1.1,
+        x: -1.25,
+        z: 0.75,
+        w: 1.5,
+        d: 1.0,
         accent: "#6366F1",
       },
       {
         label: "Reports",
         tip: "PITB Call Center — performance & configurable reporting",
-        x: -0.67,
-        z: 0.7,
-        w: 1.2,
-        d: 1.1,
-        accent: "#6366F1",
-      },
-      {
-        label: "Access",
-        tip: "Virtual Force — RBAC & multi-tenant permissions",
-        x: 0.67,
-        z: 0.7,
-        w: 1.2,
-        d: 1.1,
+        x: 1.25,
+        z: 0.75,
+        w: 1.5,
+        d: 1.0,
         accent: "#6366F1",
       },
     ],
@@ -194,12 +193,12 @@ const TIERS: Tier[] = [
     y: GAP * 4,
     blocks: [
       {
-        label: "API Gateway · Auth",
+        label: "API Gateway",
         tip: "REST APIs, API Gateway, authentication & RBAC — Senarios",
         x: 0,
         z: 0,
-        w: 3.2,
-        d: 2.2,
+        w: 3.4,
+        d: 1.4,
         accent: "#3B82F6",
       },
     ],
@@ -212,19 +211,19 @@ const TIERS: Tier[] = [
       {
         label: "Web App",
         tip: "React / Next.js / TypeScript frontends",
-        x: -0.85,
+        x: -1.2,
         z: 0,
-        w: 1.5,
-        d: 2.0,
+        w: 1.7,
+        d: 1.5,
         accent: "#0EA5E9",
       },
       {
         label: "Mobile App",
         tip: "Web & mobile delivery — Mettlesol, ITCurves",
-        x: 0.85,
+        x: 1.2,
         z: 0,
-        w: 1.5,
-        d: 2.0,
+        w: 1.7,
+        d: 1.5,
         accent: "#0EA5E9",
       },
     ],
@@ -446,8 +445,10 @@ function TierGroup({
   tier,
   index,
   explodedRef,
+  showTags,
   children,
 }: {
+  showTags: boolean;
   tier: Tier;
   index: number;
   explodedRef: React.RefObject<number>;
@@ -463,7 +464,7 @@ function TierGroup({
     if (skip) t = 1; // skills: already assembled, only the exploded view animates
     const e = snapEase(t);
     const drop = (1 - e) * 2.2; // falls from above
-    const explode = MathUtils.smoothstep(explodedRef.current ?? 0, 0, 1) * index * 0.6;
+    const explode = MathUtils.smoothstep(explodedRef.current ?? 0, 0, 1) * index * EXPLODE;
     g.current.position.y = tier.y + drop + explode;
     g.current.visible = t > -0.05;
     g.current.scale.setScalar(t < 0 ? 0.0001 : 1);
@@ -472,12 +473,15 @@ function TierGroup({
     <group ref={g}>
       {children}
       {/* Tier name tag, to the left of the stack */}
-      <Html position={[-3.1, 0.15, 1.9]} zIndexRange={[15, 0]} wrapperClass="arch-label-wrapper">
-        <div className="arch-tier-tag">
-          <span>{String(TIERS.length - index).padStart(2, "0")}</span>
-          {tier.name}
-        </div>
-      </Html>
+      {showTags && (
+        <Html position={[-4.1, 0.15, 4.1]} zIndexRange={[15, 0]} wrapperClass="arch-label-wrapper">
+          {/* Right-aligned: the text grows leftwards, away from ring + blocks. */}
+          <div className="arch-tier-tag" style={{ transform: "translateX(-100%)" }}>
+            <span>{String(TIERS.length - index).padStart(2, "0")}</span>
+            {tier.name}
+          </div>
+        </Html>
+      )}
     </group>
   );
 }
@@ -492,24 +496,24 @@ interface Pipe {
   to: number; // tier index (upper)
 }
 
-const PIPES: Pipe[] = [
-  { x: -2.35, z: 0.9, from: 0, to: 1 },
-  { x: 2.35, z: -0.9, from: 0, to: 1 },
-  { x: -2.15, z: 0.8, from: 1, to: 2 },
-  { x: 2.15, z: -0.8, from: 1, to: 2 },
-  { x: -2.15, z: 0.8, from: 2, to: 3 },
-  { x: 2.15, z: -0.8, from: 2, to: 3 },
-  { x: -1.95, z: 0.7, from: 3, to: 4 },
-  { x: 1.95, z: -0.7, from: 4, to: 5 },
-  { x: -1.95, z: 0.7, from: 4, to: 5 },
-];
+/*
+ * Pipes stand on the edge of blocks that exist in BOTH tiers (x = common
+ * footprint, z = block front/back edge) so they connect real surfaces yet stay
+ * clear of the centred labels. One pipe on the back-left, one on the
+ * front-right of every tier pair (requests down / responses up).
+ */
+const PIPE_X = [2.0, 1.7, 1.2, 1.4, 1.4];
+const PIPES: Pipe[] = PIPE_X.flatMap((x, i) => [
+  { x: -x, z: 0.7, from: i, to: i + 1 },
+  { x, z: -0.7, from: i, to: i + 1 },
+]);
 
 function Pipes({ explodedRef }: { explodedRef: React.RefObject<number> }) {
   const meshes = useRef<(Mesh | null)[]>([]);
   const packets = useRef<(Mesh | null)[]>([]);
   const halos = useRef<(Mesh | null)[]>([]);
   const start = useRef<number | null>(null);
-  const tierY = (i: number, explode: number) => TIERS[i].y + explode * i * 0.6;
+  const tierY = (i: number, explode: number) => TIERS[i].y + explode * i * EXPLODE;
   const skip = useContext(SkipIntro);
 
   useFrame(({ clock }) => {
@@ -641,7 +645,7 @@ function SprintLabel({ text }: { text: string }) {
 function SprintRing() {
   const g = useRef<Group>(null);
   const tags = useRef<(Group | null)[]>([]);
-  const R = 3.7;
+  const R = 4.5;
   useFrame(({ clock }, delta) => {
     if (g.current) g.current.rotation.y += Math.min(delta, 0.05) * 0.06;
     // Keep tags upright-ish: they are HTML so always face camera.
@@ -660,9 +664,9 @@ function SprintRing() {
         <meshBasicMaterial color="#3B82F6" transparent opacity={0.55} side={DoubleSide} />
       </mesh>
       {SPRINT.map((s, i) => {
-        // Offset by 45° so tags sit on the front/back diagonals, away from
-        // the tier-name column on the left and the connector pipes.
-        const a = ((i + 0.5) / SPRINT.length) * Math.PI * 2;
+        // Evenly spaced; the ring drifts slowly, so tags are small chips that
+        // stay well outside the slab footprint (ring radius > base corners).
+        const a = (i / SPRINT.length) * Math.PI * 2;
         return (
           <group
             key={s}
@@ -704,9 +708,9 @@ function Rig({
     // Exploded view (skills) needs more vertical room → zoom out a little.
     const ex = MathUtils.smoothstep(explodedRef.current ?? 0, 0, 1);
     // Fit: the stack + sprint ring spans ≈ 9 world units wide, ≈ 8.5 tall.
-    const fitW = viewport.width / 9.6;
+    const fitW = viewport.width / 13.0;
     // Exploded: top tier rises by 5 * 0.6 = 3 world units → keep it centred.
-    const fitH = viewport.height / (8.6 + ex * 3.2);
+    const fitH = viewport.height / (12.8 + ex * 3.8);
     let scale: number;
     let x = 0;
     let y = 0;
@@ -714,23 +718,25 @@ function Rig({
       const wide = size.width >= 1024;
       if (wide) {
         // Contain inside the RIGHT ~48% of the hero, never behind the text.
-        scale = Math.min((viewport.width * 0.46) / 9.6, (viewport.height * 0.86) / 8.6, 1.05);
+        scale = Math.min((viewport.width * 0.46) / 10.4, (viewport.height * 0.88) / 14.6, 1.35);
         x = viewport.width * 0.255;
-        y = -0.9;
+        y = -1.7;
       } else {
         // Phones: hero text starts at ~34svh, navbar covers the top ~10svh →
         // fit the diagram into that band and centre it there.
         const navBand = viewport.height * 0.1;
         const textTop = viewport.height * 0.33;
-        scale = Math.min((viewport.width * 0.92) / 9.8, ((textTop - navBand) * 0.96) / 8.6);
+        scale = Math.min((viewport.width * 0.92) / 10.4, ((textTop - navBand) * 0.96) / 12.8);
         y = viewport.height / 2 - (navBand + textTop) / 2;
       }
     } else if (mode === "skills") {
-      // Left column panel: fit width (incl. tier tags) and height (exploded).
-      scale = Math.min((viewport.width * 0.98) / 10.4, viewport.height / (9.2 + ex * 4.0), 1.15);
-      // Assembled stack sits slightly high in its box; nudge down, and follow
-      // the exploding top tiers downward so nothing is cropped.
-      y = (0.55 - ex * 2.3) * scale;
+      // Left column panel: fit width (incl. the right-aligned tier tags that
+      // hang off the left side) and height (grows when exploded).
+      scale = Math.min((viewport.width * 0.98) / 14.0, viewport.height / (14.4 + ex * 3.2), 1.15);
+      // Keep the whole thing centred: tags widen the left side (+x shift) and
+      // the exploding top tiers lift the centre of mass (follow downwards).
+      x = 2.5 * scale;
+      y = -(1.15 + ex * 1.75) * scale;
     } else {
       scale = Math.min(fitW, fitH, 1.1);
       y = -ex * 1.5 * scale;
@@ -785,7 +791,7 @@ export default function ArchitectureScene({
           <SprintRing />
           <Pipes explodedRef={ex} />
           {TIERS.map((tier, i) => (
-            <TierGroup key={tier.id} tier={tier} index={i} explodedRef={ex}>
+            <TierGroup key={tier.id} tier={tier} index={i} explodedRef={ex} showTags={mode !== "hero"}>
               {tier.blocks.map((b) => (
                 <GlassBlock key={b.label} block={b} tierIndex={i} />
               ))}
