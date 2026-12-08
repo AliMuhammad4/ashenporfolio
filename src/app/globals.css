@@ -1,0 +1,220 @@
+/*
+ * globals.css
+ * Tailwind CSS v4 entry + the light "pearl" design system:
+ * colour tokens, fonts, glassmorphism, grid backdrop, holographic shimmer,
+ * loader and reduced-motion rules. LIGHT THEME ONLY — there is no dark mode.
+ */
+@import "tailwindcss";
+
+/* ── Design tokens (usable as Tailwind classes, e.g. bg-pearl, text-ink) ── */
+@theme {
+  --color-pearl: #f8fafc;
+  --color-ink: #0f172a; /* primary text — dark slate for strong contrast */
+  --color-muted: #475569; /* secondary text (passes WCAG AA on pearl) */
+  --color-electric: #3b82f6; /* accent 1 */
+  --color-cyan: #06b6d4; /* accent 2 */
+  --color-violet: #8b5cf6; /* accent 3 */
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, sans-serif;
+
+  --shadow-glow: 0 10px 40px -12px rgb(59 130 246 / 0.35), 0 4px 18px -8px rgb(139 92 246 / 0.25);
+}
+
+/* Force the light colour scheme so browser UI (scrollbars, inputs) stays light. */
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: auto; /* Lenis handles smooth scrolling */
+}
+
+body {
+  @apply bg-pearl text-ink font-sans antialiased;
+  background-image: linear-gradient(180deg, #f8fafc 0%, #ffffff 60%, #f8fafc 100%);
+}
+
+/* Lenis recommended base styles */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+::selection {
+  background: rgb(139 92 246 / 0.2);
+}
+
+/* Visible keyboard focus everywhere (accessibility). */
+:focus-visible {
+  outline: 2px solid var(--color-electric);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+/* ── Reusable component classes ─────────────────────────────────────────── */
+@layer components {
+  /* Frosted white glass card. Tweak the alpha (0.65) / blur for more or less frost. */
+  .glass {
+    background: rgb(255 255 255 / 0.65);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgb(255 255 255 / 0.9);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.9) inset,
+      0 20px 50px -24px rgb(59 130 246 / 0.25),
+      0 8px 24px -16px rgb(139 92 246 / 0.2);
+  }
+
+  /* Iridescent gradient text for accents in headings. */
+  .text-iridescent {
+    background: linear-gradient(100deg, #3b82f6 0%, #06b6d4 35%, #8b5cf6 70%, #3b82f6 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: iridescent-shift 8s linear infinite;
+  }
+
+  /* Small uppercase eyebrow label above section headings. */
+  .eyebrow {
+    @apply font-display text-electric text-xs font-semibold tracking-[0.25em] uppercase;
+  }
+
+  /* Skill / tech pill */
+  .chip {
+    @apply inline-flex items-center rounded-full border border-slate-200 bg-white/70 px-3 py-1 text-xs font-medium text-slate-700 transition-all duration-300;
+  }
+  .chip[data-active="true"] {
+    @apply border-electric/60 bg-electric/10 text-electric shadow-[0_0_0_4px_rgb(59_130_246/0.12)];
+  }
+
+  /* Primary gradient button */
+  .btn-primary {
+    @apply font-display inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white;
+    background: linear-gradient(110deg, #3b82f6, #06b6d4 50%, #8b5cf6);
+    background-size: 180% 100%;
+    box-shadow: var(--shadow-glow);
+    transition: background-position 0.6s ease;
+  }
+  .btn-primary:hover {
+    background-position: 100% 0;
+  }
+
+  /* Secondary button — combine with .glass in markup: class="glass btn-ghost" */
+  .btn-ghost {
+    @apply font-display text-ink hover:text-electric inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-colors;
+  }
+}
+
+/* ── Subtle futuristic grid backdrop (fades out towards the edges) ───────── */
+.grid-backdrop {
+  background-image:
+    linear-gradient(rgb(15 23 42 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(15 23 42 / 0.045) 1px, transparent 1px);
+  background-size: 56px 56px; /* grid cell size */
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 40%, transparent 100%);
+}
+
+/* ── Holographic project-card shimmer ─────────────────────────────────────
+ * --mx / --my are set from JS (pointer position in %), so the sheen follows the cursor. */
+.holo {
+  position: relative;
+  isolation: isolate;
+}
+.holo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  mix-blend-mode: soft-light;
+  background:
+    radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.9), transparent 45%),
+    linear-gradient(
+      115deg,
+      transparent 20%,
+      rgb(6 182 212 / 0.45) 35%,
+      rgb(139 92 246 / 0.45) 50%,
+      rgb(59 130 246 / 0.45) 65%,
+      transparent 80%
+    );
+  background-size:
+    100% 100%,
+    250% 250%;
+  background-position:
+    center,
+    var(--mx, 50%) var(--my, 50%);
+}
+.holo:hover::after {
+  opacity: 1;
+}
+
+/* ── Loader overlay ───────────────────────────────────────────────────────
+ * Pure-CSS safety net: even if JS never runs, the overlay fades out by itself. */
+.loader-overlay {
+  animation: loader-out 0.7s ease 3.2s forwards;
+}
+.loader-overlay[data-done="true"] {
+  animation: loader-out 0.6s ease forwards;
+}
+
+@keyframes loader-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes loader-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes iridescent-shift {
+  to {
+    background-position: 200% center;
+  }
+}
+
+@keyframes float-slow {
+  50% {
+    transform: translateY(-14px) rotate(6deg);
+  }
+}
+
+/* ── Reduced motion: switch off decorative animation ─────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .loader-overlay {
+    display: none;
+  }
+}
+
+/* ── Print (used by the /resume page) ────────────────────────────────────── */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}
