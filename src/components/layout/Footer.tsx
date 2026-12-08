@@ -14,7 +14,7 @@ export default function Footer() {
   return (
     <footer className="relative mt-10 overflow-hidden">
       {/* CTA band */}
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto max-w-[96rem] px-6">
         <div className="glass gradient-border relative overflow-hidden rounded-[2rem] px-7 py-12 text-center sm:px-12 sm:py-16">
           <div
             aria-hidden
@@ -56,7 +56,7 @@ export default function Footer() {
         </p>
       </div>
 
-      <div className="mx-auto max-w-6xl px-6 pb-10">
+      <div className="mx-auto max-w-[96rem] px-6 pb-10">
         <div className="text-muted flex flex-col items-center justify-between gap-5 border-t border-slate-200 pt-8 text-sm md:flex-row">
           <p>
             © {lastUpdated.slice(0, 4)} {profile.name} · {profile.location}

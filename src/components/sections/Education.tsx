@@ -11,7 +11,7 @@ export default function Education() {
     <section
       id="education"
       aria-labelledby="education-title"
-      className="relative mx-auto max-w-6xl scroll-mt-24 px-6 py-24"
+      className="relative mx-auto max-w-[96rem] scroll-mt-24 px-6 py-24"
     >
       <SectionHeading
         id="education-title"

@@ -11,11 +11,8 @@ import dynamic from "next/dynamic";
 /** Full-page flowing pastel shader background. */
 export const FlowBackground = dynamic(() => import("./FlowBackground"), { ssr: false });
 
-/** Hero atom: glass nucleus, electron orbits, comet trails, pulse waves. */
-export const AtomScene = dynamic(() => import("./AtomScene"), { ssr: false });
-
-/** Interactive draggable skills globe. */
-export const SkillsSphere = dynamic(() => import("./SkillsSphere"), { ssr: false });
+/** v4 isometric "living system architecture" (hero + skills exploded view). */
+export const ArchitectureScene = dynamic(() => import("./ArchitectureScene"), { ssr: false });
 
 /** Particle name-assembly used by the intro loader. */
 export const LoaderParticles = dynamic(() => import("./LoaderParticles"), { ssr: false });

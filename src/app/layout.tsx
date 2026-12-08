@@ -8,7 +8,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import BackgroundLayer from "@/components/layout/BackgroundLayer";
-import CursorTrail from "@/components/layout/CursorTrail";
 import SmoothScroll from "@/components/layout/SmoothScroll";
 import { profile, summary } from "@/data/resume";
 import { personJsonLd } from "@/lib/jsonld";
@@ -63,7 +62,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
-      <body className="min-h-screen overflow-x-hidden">
+      <body className="min-h-screen overflow-x-clip">
         {/* Structured data for search engines */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: personJsonLd() }} />
 
@@ -78,7 +77,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Global motion layers (all client-only, decorative) */}
         <BackgroundLayer />
         <SmoothScroll />
-        <CursorTrail />
 
         {children}
       </body>

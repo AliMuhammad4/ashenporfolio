@@ -22,7 +22,7 @@ export interface SectionHeadingProps {
 /** Section title block used by every home-page section. */
 export default function SectionHeading({ index, eyebrow, title, accent, intro, id }: SectionHeadingProps) {
   return (
-    <div className="mb-14 max-w-3xl md:mb-16">
+    <div className="mb-14 max-w-5xl md:mb-16">
       <p className="eyebrow mb-4 flex items-center gap-3" data-reveal>
         {index && <span className="text-slate-400">{index}</span>}
         <span aria-hidden className="from-electric to-violet relative h-px w-10 bg-gradient-to-r">
@@ -40,7 +40,7 @@ export default function SectionHeading({ index, eyebrow, title, accent, intro, i
         </span>
       </h2>
       {intro && (
-        <p data-reveal className="text-muted mt-5 max-w-2xl text-base leading-relaxed sm:text-lg">
+        <p data-reveal className="text-muted mt-5 max-w-[68ch] text-base leading-relaxed sm:text-lg">
           {intro}
         </p>
       )}

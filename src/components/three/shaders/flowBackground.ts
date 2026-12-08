@@ -34,7 +34,7 @@ export const flowFragment = /* glsl */ `
   uniform vec3  uColorB;
   uniform vec3  uColorC;
 
-  const float SCALE = 1.6;
+  const float SCALE = 1.25; // ← v3: larger, softer colour bands that read across the whole page
   const vec3  BASE  = vec3(0.976, 0.984, 0.996); // pearl white
 
   // --- Hash / value noise -------------------------------------------------
@@ -73,12 +73,14 @@ export const flowFragment = /* glsl */ `
     // Bright iridescent ridges where the field folds.
     float ridge = pow(1.0 - abs(f - 0.5) * 2.0, 6.0);
 
-    float amount = smoothstep(0.25, 0.95, f) * uIntensity;
+    // v3: start the colour earlier (0.12) so the smoke covers the full width
+    // instead of leaving large white patches.
+    float amount = smoothstep(0.12, 0.9, f) * uIntensity;
     vec3 color = mix(BASE, col, amount);
     color += ridge * 0.06;                     // soft white glints
 
-    // Vignette towards pure white at the top for a clean, airy feel.
-    color = mix(color, vec3(1.0), smoothstep(0.65, 1.0, vUv.y) * 0.5);
+    // (v3: the white top vignette was removed — it made the flow invisible
+    //  near the top of the page.)
 
     gl_FragColor = vec4(color, 1.0);
   }

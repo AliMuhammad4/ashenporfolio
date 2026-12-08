@@ -63,7 +63,7 @@ export default function Experience() {
     <section
       id="experience"
       aria-labelledby="experience-title"
-      className="relative mx-auto max-w-6xl scroll-mt-24 px-6 py-28"
+      className="relative mx-auto max-w-[96rem] scroll-mt-24 px-6 py-28"
     >
       <SectionHeading
         id="experience-title"

@@ -21,8 +21,8 @@ export default function Hero() {
       <div aria-hidden className="grid-backdrop absolute inset-0" />
       <HeroCanvasMount />
 
-      <div className="relative mx-auto w-full max-w-6xl px-6 pt-[34vh] pb-20 lg:pt-28">
-        <div className="max-w-2xl">
+      <div className="relative mx-auto w-full max-w-[96rem] px-6 pt-[34vh] pb-20 lg:pt-28">
+        <div className="max-w-3xl">
           {/* Availability / location pill */}
           <p
             data-reveal
@@ -55,7 +55,7 @@ export default function Hero() {
           <p
             data-reveal
             data-reveal-delay="0.2"
-            className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600"
+            className="mt-6 max-w-[60ch] text-lg leading-relaxed text-slate-600"
           >
             {profile.tagline}
           </p>
@@ -68,7 +68,7 @@ export default function Hero() {
               </a>
             </MagneticButton>
             <MagneticButton>
-              <a href={profile.resumePdf} download className="glass btn-ghost">
+              <a href={profile.resumePdf} download className="btn-primary">
                 Download Resume <span aria-hidden>↓</span>
               </a>
             </MagneticButton>

@@ -26,8 +26,8 @@ function FlowPlane() {
     const [a, b, c] = SECTION_PALETTES.top;
     return {
       uTime: { value: 0 },
-      uSpeed: { value: 0.045 }, // ← flow speed
-      uIntensity: { value: 0.45 }, // ← colour strength over white (keep < 0.7 for light look)
+      uSpeed: { value: 0.06 }, // ← flow speed
+      uIntensity: { value: 0.62 }, // ← colour strength over white (keep < 0.75 for light look)
       uResolution: { value: new Vector2(1, 1) },
       uMouse: { value: new Vector2(0, 0) },
       uColorA: { value: toColor(a) },

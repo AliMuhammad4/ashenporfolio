@@ -5,7 +5,6 @@
  */
 
 import Footer from "@/components/layout/Footer";
-import AtomScrollSync from "@/components/layout/AtomScrollSync";
 import IntroLoader from "@/components/layout/IntroLoader";
 import ScrollProgress from "@/components/layout/ScrollProgress";
 import Navbar from "@/components/layout/Navbar";
@@ -24,13 +23,13 @@ export default function Home() {
     <>
       <IntroLoader />
       <ScrollProgress />
-      <AtomScrollSync />
       <Navbar />
       <main id="main">
         <Hero />
+        {/* Skills logo strip: prominent, right below the hero. */}
+        <TechMarquee />
         <Summary />
         <Highlights />
-        <TechMarquee />
         <Skills />
         <Experience />
         <Projects />

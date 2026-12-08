@@ -56,8 +56,8 @@ export default function Navbar() {
       />
       <nav
         aria-label="Primary"
-        className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-4 py-2.5 transition-all duration-500 ${
-          scrolled ? "glass" : "border border-transparent bg-white/30 backdrop-blur-sm"
+        className={`mx-auto flex max-w-[96rem] items-center justify-between rounded-2xl px-4 py-2.5 transition-all duration-500 ${
+          scrolled ? "nav-frosted nav-frosted--scrolled" : "nav-frosted"
         }`}
       >
         {/* Logo mark */}
@@ -100,10 +100,7 @@ export default function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
-          <Link
-            href="/resume"
-            className="text-ink hover:text-electric hidden rounded-full px-4 py-2 text-sm font-semibold sm:block"
-          >
+          <Link href="/resume" className="btn-primary hidden !px-5 !py-2 sm:inline-flex">
             Resume
           </Link>
           {/* Mobile menu toggle */}
@@ -129,7 +126,7 @@ export default function Navbar() {
 
       {/* Mobile menu panel */}
       {open && (
-        <ul id="mobile-menu" className="glass mx-auto mt-2 max-w-6xl rounded-2xl p-2 md:hidden">
+        <ul id="mobile-menu" className="glass mx-auto mt-2 max-w-[96rem] rounded-2xl p-2 md:hidden">
           {navItems.map((item) => (
             <li key={item.id}>
               <a
