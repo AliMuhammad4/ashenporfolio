@@ -32,15 +32,11 @@
 
 import { useEffect } from "react";
 
-/** Hero reveal waits for the first-visit intro overlay to fade (see IntroLoader). */
-const INTRO_DELAY_S = 2.5;
-
 export default function RevealManager() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const root = document.documentElement;
     const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
-    const introPlaying = root.dataset.intro === "play";
 
     // Per-element delay: own delay + stagger index inside a [data-stagger] group.
     els.forEach((el) => {
@@ -50,7 +46,6 @@ export default function RevealManager() {
         const items = Array.from(group.querySelectorAll<HTMLElement>("[data-reveal]"));
         delay += items.indexOf(el) * Number(group.dataset.stagger || 0.1);
       }
-      if (introPlaying && el.closest("#top")) delay += INTRO_DELAY_S;
       if (delay) el.style.setProperty("--reveal-delay", `${delay}s`);
     });
 

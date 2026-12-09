@@ -10,6 +10,3 @@ import dynamic from "next/dynamic";
 
 /** v4 isometric "living system architecture" (hero + skills exploded view). */
 export const ArchitectureScene = dynamic(() => import("./ArchitectureScene"), { ssr: false });
-
-/** Particle name-assembly used by the intro loader. */
-export const LoaderParticles = dynamic(() => import("./LoaderParticles"), { ssr: false });

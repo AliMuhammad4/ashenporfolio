@@ -260,6 +260,10 @@ const INTRO = {
   tierStagger: 0.32, // delay between tiers landing
   dropDuration: 0.95,
   linksStart: 2.2, // when connectors start drawing
+  // v15: the lifecycle ring (and its labels / comet) fades in only once the tiles have
+  // landed: starts as the LAST tier lands and is fully visible shortly after.
+  ringFadeStart: 5 * 0.32 + 0.95,
+  ringFadeDuration: 0.9,
 };
 
 /** Spring-like ease with a tiny overshoot ("snap"). */
@@ -799,6 +803,9 @@ function useGlowTexture() {
 
 function LifecycleOrbit({ head }: { head: React.RefObject<Vector3> }) {
   const ringMat = useRef<ShaderMaterial>(null);
+  const group = useRef<Group>(null);
+  const skip = useContext(SkipIntro);
+  const introStart = useRef<number | null>(null);
   const comet = useRef<Sprite>(null);
   const core = useRef<Mesh>(null);
   const glow = useRef<number[]>([0, 0, 0, 0]);
@@ -809,6 +816,7 @@ function LifecycleOrbit({ head }: { head: React.RefObject<Vector3> }) {
       uHead: { value: MathUtils.degToRad(PHI0) },
       uPhi0: { value: MathUtils.degToRad(PHI0) },
       uGlow: { value: [0, 0, 0, 0] },
+      uFade: { value: 0 },
       uCol: { value: LIFECYCLE.map((s) => new Color(s.color)) },
     }),
     [],
@@ -827,9 +835,20 @@ function LifecycleOrbit({ head }: { head: React.RefObject<Vector3> }) {
     for (let i = 0; i < 4; i++) {
       glow.current[i] = MathUtils.damp(glow.current[i], i === active ? 1 : 0, 3.2, d);
     }
+    // v15 intro: hidden until the tiles have landed, then a smooth fade-in.
+    if (introStart.current === null) introStart.current = t;
+    const fade = skip
+      ? 1
+      : MathUtils.smoothstep(
+          t - introStart.current,
+          INTRO.ringFadeStart,
+          INTRO.ringFadeStart + INTRO.ringFadeDuration,
+        );
+    if (group.current) group.current.visible = fade > 0.001;
     if (ringMat.current) {
       ringMat.current.uniforms.uHead.value = phi;
       ringMat.current.uniforms.uGlow.value = glow.current;
+      ringMat.current.uniforms.uFade.value = fade;
     }
     if (comet.current) {
       comet.current.position.set(hx, RING_Y + 0.02, hz);
@@ -840,7 +859,7 @@ function LifecycleOrbit({ head }: { head: React.RefObject<Vector3> }) {
   });
 
   return (
-    <group>
+    <group ref={group} visible={skip}>
       {/* Arcs: one ring mesh, shaded per segment (gaps, glow, comet trail). */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, RING_Y, 0]}>
         <ringGeometry args={[RING_R - 0.32, RING_R + 0.32, 256, 1]} />
@@ -860,7 +879,7 @@ function LifecycleOrbit({ head }: { head: React.RefObject<Vector3> }) {
             /* glsl */ `
             #define TAU 6.28318530718
             uniform float uR; uniform float uHead; uniform float uPhi0;
-            uniform float uGlow[4]; uniform vec3 uCol[4];
+            uniform float uGlow[4]; uniform vec3 uCol[4]; uniform float uFade;
             varying vec2 vP;
             void main() {
               // local (x, y) → world (x, -y) → screen angle φ in the (u, v) plane
@@ -886,7 +905,7 @@ function LifecycleOrbit({ head }: { head: React.RefObject<Vector3> }) {
               float halo = exp(-dr * dr * 90.0) * (0.25 + g * 0.55 + trail * 0.6);
               float a = gap * (core * (0.42 + g * 0.45 + trail * 0.5) + halo * 0.55);
               vec3 c = mix(col, vec3(0.85, 0.98, 1.0), trail * 0.55);
-              gl_FragColor = vec4(c, a);
+              gl_FragColor = vec4(c, a * uFade);
             }
           `
           }
@@ -1045,7 +1064,17 @@ function Rig({
       y1 = H - 8;
     }
     const small = W < 768;
-    const mL = mode === "skills" && !small ? 150 : small ? 6 : 44; // tier tags hang off the left
+    let mL = mode === "skills" && !small ? 150 : small ? 6 : 44; // tier tags hang off the left
+    // v14 (skills): the tier-name tags hang to the LEFT of their anchors. The canvas can be a
+    // narrow column (e.g. 484px at a 1024px window), so size the left margin from the widest
+    // tag actually rendered instead of a fixed value that assumed a wide canvas.
+    if (mode === "skills") {
+      let tagW = 0;
+      rootEl?.querySelectorAll<HTMLElement>(".arch-tier-tag").forEach((t) => {
+        tagW = Math.max(tagW, t.offsetWidth);
+      });
+      if (tagW > 0) mL = tagW + 22;
+    }
     const mR = small ? 6 : 44;
     const mT = small ? 6 : 40; // tooltip room above the top tier
     const mB = small ? 4 : 18;

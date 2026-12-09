@@ -23,7 +23,7 @@ function StaticStack() {
 export default function HeroCanvasMount() {
   const reduced = usePrefersReducedMotion();
   const mobile = useIsMobile();
-  // Keep rendering while any section before Projects is on screen (the atom is a fixed
+  // Keep rendering while any section before Projects is on screen (the scene is a
   // page-wide layer that tells the scroll story); pause afterwards to save GPU.
   const { ref, inView } = useInView<HTMLDivElement>("0px");
 

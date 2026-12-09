@@ -275,31 +275,6 @@ html.lenis body {
   color: #0f172a;
 }
 
-/* ── Loader overlay ───────────────────────────────────────────────────────
- * Pure-CSS safety net: even if JS never runs, the overlay fades out by itself. */
-.loader-overlay {
-  animation: loader-out 0.7s ease 4s forwards;
-}
-.loader-overlay[data-done="true"] {
-  animation: loader-out 0.6s ease forwards;
-}
-
-@keyframes loader-out {
-  to {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
-
-@keyframes loader-bar {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
 @keyframes iridescent-shift {
   to {
     background-position: 200% center;
@@ -320,9 +295,6 @@ html.lenis body {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
-  }
-  .loader-overlay {
-    display: none;
   }
 }
 
@@ -347,10 +319,13 @@ html.lenis body {
   pointer-events: none;
 }
 /* Positioned every frame (translate3d) from the 3D anchors. */
+/* v14: flex wrapper → the label is a block-level flex item, so no inline baseline gap pushes
+   it a few px below the projected anchor point (the tile's top-face centre). */
 .arch-label-wrapper {
   position: absolute;
   left: 0;
   top: 0;
+  display: flex;
   pointer-events: none;
   will-change: transform;
   transition: opacity 0.5s ease;
@@ -575,6 +550,18 @@ html.reveal-ready [data-reveal="mask"]:not([data-revealed]) {
 }
 html.reveal-instant [data-reveal] {
   transition: none !important;
+}
+
+/* ═══ v15 — hero copy never blinks out ═══
+ * The hero is above the fold, so its text is visible in the server HTML. When the
+ * reveal system switches on after hydration it must not hide that text and replay it.
+ * Hero reveals therefore stay visible (no scroll reveal inside #top). */
+html.reveal-ready #top [data-reveal],
+html.reveal-ready #top [data-reveal]:not([data-revealed]),
+html.reveal-ready #top [data-reveal="mask"]:not([data-revealed]) {
+  opacity: 1;
+  transform: none;
+  filter: none;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════

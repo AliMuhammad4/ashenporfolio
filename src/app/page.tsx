@@ -1,11 +1,10 @@
 /**
  * page.tsx (home)
- * Composes the portfolio: intro loader, navbar and the six resume sections.
+ * Composes the portfolio: navbar and the six resume sections.
  * Section order here = order on the page. All content comes from src/data/resume.ts.
  */
 
 import Footer from "@/components/layout/Footer";
-import IntroLoader from "@/components/layout/IntroLoader";
 import CardSpotlight from "@/components/layout/CardSpotlight";
 import RevealManager from "@/components/layout/RevealManager";
 import ScrollProgress from "@/components/layout/ScrollProgress";
@@ -23,7 +22,6 @@ import Summary from "@/components/sections/Summary";
 export default function Home() {
   return (
     <>
-      <IntroLoader />
       <ScrollProgress />
       <Navbar />
       <main id="main">
