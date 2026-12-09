@@ -1,15 +1,15 @@
 /**
  * layout.tsx (root)
  * Global HTML shell: fonts (Space Grotesk + Inter via next/font), SEO metadata,
- * Open Graph/Twitter cards, JSON-LD Person schema and the global motion layers
- * (flowing WebGL background, smooth scroll, cursor trail).
+ * Open Graph/Twitter cards, JSON-LD Person schema and the global layers
+ * (calm CSS mesh-gradient background, Lenis smooth scroll).
  */
 
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
 import BackgroundLayer from "@/components/layout/BackgroundLayer";
 import SmoothScroll from "@/components/layout/SmoothScroll";
-import { profile, summary } from "@/data/resume";
+import { profile } from "@/data/resume";
 import { personJsonLd } from "@/lib/jsonld";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -19,8 +19,8 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk", display: "swap" });
 
 /* ── SEO metadata ─────────────────────────────────────────────────────── */
-const title = `${profile.name} — Senior Software Engineer & Frontend Architect`;
-const description = `${profile.tagline} ${summary.split(". ")[1]}.`;
+const title = `${profile.name} — Senior Software Engineer, Solution Architect & Project Delivery Lead`;
+const description = `Senior Software Engineer, Solution Architect and Project & Delivery Lead with 10 years building and scaling modern web applications. ${profile.roleSupport}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -31,6 +31,10 @@ export const metadata: Metadata = {
   keywords: [
     profile.name,
     "Senior Software Engineer",
+    "Solution Architect",
+    "Project Manager",
+    "Delivery Lead",
+    "Technical Lead",
     "Frontend Architect",
     "Full-Stack Developer",
     "AI Solutions Lead",
@@ -61,8 +65,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
-      <body className="min-h-screen overflow-x-clip">
+    // suppressHydrationWarning on <html>/<body>: some browser extensions (e.g. ColorZilla adds
+    // cz-shortcut-listen="true" to <body>) edit these tags before React hydrates. This only
+    // silences attribute differences on these two elements, not mismatches inside the page.
+    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`} suppressHydrationWarning>
+      <body className="min-h-screen overflow-x-clip" suppressHydrationWarning>
         {/* Structured data for search engines */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: personJsonLd() }} />
 

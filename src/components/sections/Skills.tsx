@@ -12,13 +12,19 @@
  *   Phones / reduced motion: the exploded view is shown statically and the
  *   tier rows are stacked below it (no pinning).
  *
+ *   Lead cards (v8): two large premium cards come FIRST — Solution
+ *   Architecture and Project & Delivery Management — because they are his
+ *   strongest angles (resume: Solution Architect on PITB, Senior Project
+ *   Manager at Senarios, Co-Founder & PM at Mettlesol).
+ *
  * All skill text is semantic HTML (<h3>/<ul>/<li>) so it stays ATS-readable.
  */
 
 import { useEffect, useRef } from "react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { ArchitectureScene } from "@/components/three";
-import { skillGroups } from "@/data/resume";
+import MobileArchStack from "@/components/three/MobileArchStack";
+import { leadSkills, skillGroups } from "@/data/resume";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { useInView, usePrefersReducedMotion } from "@/lib/hooks";
 
@@ -50,8 +56,13 @@ const MICROSERVICES_SKILLS = [
   "MEAN Stack",
 ];
 
-/** Delivery/PM row shown under the tiers (the sprint ring around the base). */
-const DELIVERY_GROUP = 5;
+/** Delivery-lifecycle row (the Plan/Build/Test/Release orbit around the base). */
+const DELIVERY_SKILLS = [
+  "Sprint planning & estimation",
+  "GitHub Actions CI/CD",
+  "Automated testing, deployment & rollback",
+  "Release management & production readiness",
+];
 
 function skillsFor(tier: TierInfo): string[] {
   if (tier.no === "03") return MICROSERVICES_SKILLS;
@@ -109,8 +120,59 @@ export default function Skills() {
         eyebrow="Skills"
         title="A full-stack toolkit,"
         accent="architected."
-        intro="Every skill sits on a layer of the systems I design: clients, APIs, services, AI, data and cloud. Scroll to see the architecture open up into its layers."
+        intro="Architecture and delivery lead the way. Every other skill sits on a layer of the systems I design: clients, APIs, services, AI, data and cloud."
       />
+
+      {/* ── Lead capabilities (first, large) ─────────────────────────── */}
+      <div className="mb-20 grid gap-6 lg:grid-cols-2" data-stagger="0.12">
+        {leadSkills.map((lead, i) => (
+          <article
+            key={lead.title}
+            data-reveal
+            className="lead-card glass spotlight relative overflow-hidden rounded-[1.75rem] p-8 sm:p-10"
+            style={{ ["--accent" as string]: i === 0 ? "#3B82F6" : "#8B5CF6" }}
+          >
+            <div aria-hidden className="lead-card__glow" />
+            <div className="relative flex items-start gap-5">
+              <span aria-hidden className="lead-card__icon">
+                {i === 0 ? <ArchitectureIcon /> : <DeliveryIcon />}
+              </span>
+              <div>
+                <p className="eyebrow">Lead capability</p>
+                <h3 className="font-display text-ink mt-2 text-2xl font-bold tracking-tight sm:text-[1.9rem]">
+                  {lead.title}
+                </h3>
+              </div>
+            </div>
+            <p className="relative mt-5 max-w-[60ch] text-base leading-relaxed text-slate-600">
+              {lead.summary}
+            </p>
+            <ul className="plain-list plain-list--cols plain-list--lg relative mt-7">
+              {lead.skills.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+            <div className="lead-card__proof relative mt-8 pt-5">
+              <p className="sr-only">Where:</p>
+              <ul className="flex flex-col gap-1.5 text-sm text-slate-500">
+                {lead.proof.map((p) => (
+                  <li key={p} className="flex items-center gap-2.5">
+                    <span aria-hidden className="lead-card__tick" />
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <h3 className="font-display text-ink mb-3 text-xl font-semibold tracking-tight sm:text-2xl">
+        The full stack, layer by layer
+      </h3>
+      <p className="text-muted mb-10 max-w-[68ch]">
+        Scroll to open the architecture into its layers. Each layer lists the skills I use there.
+      </p>
 
       {/* Scroll track: the 3D view stays pinned on the left while the tier
           rows scroll by on the right; progress drives the exploded view. */}
@@ -120,11 +182,15 @@ export default function Skills() {
           <div
             ref={mountRef}
             aria-hidden
-            className="relative h-[420px] w-full sm:h-[520px] lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)]"
+            className="skills-arch-panel relative h-[420px] w-full sm:h-[520px] lg:sticky lg:top-24 lg:h-[calc(100vh-8rem)]"
           >
             <div className="from-electric/10 via-cyan/5 to-violet/10 absolute inset-[8%] rounded-full bg-gradient-to-br blur-3xl" />
             <div ref={visibleRef} className="absolute inset-0">
               {mounted && <ArchitectureScene mode="skills" explodedRef={explodedRef} active={onScreen} />}
+            </div>
+            {/* Phones: labelled SVG stack instead of the small unlabelled WebGL diagram. */}
+            <div className="m-arch-skills md:hidden">
+              <MobileArchStack />
             </div>
           </div>
 
@@ -137,33 +203,29 @@ export default function Skills() {
                   ref={(el) => {
                     rowsRef.current[i] = el;
                   }}
-                  className="arch-tier-row glass rounded-2xl px-4 py-3"
+                  className="arch-tier-row glass spotlight rounded-2xl px-5 py-4"
                   style={{ ["--accent" as string]: tier.accent }}
                 >
-                  <h3 className="font-display text-ink flex items-center gap-2 text-sm font-semibold">
-                    <span className="arch-tier-row__no">{tier.no}</span>
+                  <h3 className="font-display text-ink flex items-center gap-2.5 text-sm font-semibold">
+                    <span aria-hidden className="arch-tier-row__dot" />
                     {tier.name}
                   </h3>
-                  <ul className="mt-2 flex flex-wrap gap-1.5">
+                  <ul className="plain-list plain-list--cols mt-4">
                     {skillsFor(tier).map((s) => (
-                      <li key={s} className="chip">
-                        {s}
-                      </li>
+                      <li key={s}>{s}</li>
                     ))}
                   </ul>
                 </li>
               ))}
               {/* Delivery / project management — the sprint ring around the base */}
-              <li className="arch-tier-row arch-tier-row--delivery rounded-2xl px-4 py-3">
-                <h3 className="font-display text-ink flex items-center gap-2 text-sm font-semibold">
-                  <span className="arch-tier-row__no">↻</span>
-                  {skillGroups[DELIVERY_GROUP].title} · Plan → Build → Test → Release
+              <li className="arch-tier-row arch-tier-row--delivery spotlight rounded-2xl px-5 py-4">
+                <h3 className="font-display text-ink flex items-center gap-2.5 text-sm font-semibold">
+                  <span aria-hidden className="arch-tier-row__dot" />
+                  Delivery lifecycle · Plan, Build, Test, Release
                 </h3>
-                <ul className="mt-2 flex flex-wrap gap-1.5">
-                  {skillGroups[DELIVERY_GROUP].skills.map((s) => (
-                    <li key={s} className="chip">
-                      {s}
-                    </li>
+                <ul className="plain-list plain-list--cols mt-4">
+                  {DELIVERY_SKILLS.map((s) => (
+                    <li key={s}>{s}</li>
                   ))}
                 </ul>
               </li>
@@ -172,5 +234,27 @@ export default function Skills() {
         </div>
       </div>
     </section>
+  );
+}
+
+/* ── Lead-card line icons (decorative) ─────────────────────────────────── */
+function ArchitectureIcon() {
+  return (
+    <svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <rect x="11" y="3.5" width="10" height="6" rx="1.6" />
+      <rect x="3.5" y="22.5" width="9" height="6" rx="1.6" />
+      <rect x="19.5" y="22.5" width="9" height="6" rx="1.6" />
+      <path d="M16 9.5v5.5M8 22.5V17h16v5.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function DeliveryIcon() {
+  return (
+    <svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <path d="M26 16a10 10 0 1 1-3-7.1" strokeLinecap="round" />
+      <path d="M26 5v5h-5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M11 16.5l3.2 3.2L21 13" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }

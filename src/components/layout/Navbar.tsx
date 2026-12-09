@@ -9,7 +9,7 @@
  */
 
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { profile } from "@/data/resume";
 import { scrollToId } from "@/lib/lenis";
 import { getActiveSection, setActiveSection, subscribeActiveSection } from "@/lib/sectionStore";
@@ -19,6 +19,27 @@ export default function Navbar() {
   const active = useSyncExternalStore(subscribeActiveSection, getActiveSection, () => "top");
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const list = useRef<HTMLUListElement>(null);
+  const indicator = useRef<HTMLSpanElement>(null);
+
+  /* ── Animated active indicator: one bar that glides to the active link ── */
+  useEffect(() => {
+    const place = () => {
+      const bar = indicator.current;
+      const link = list.current?.querySelector<HTMLElement>(`a[data-id="${active}"]`);
+      if (!bar) return;
+      if (!link) {
+        bar.style.opacity = "0";
+        return;
+      }
+      bar.style.opacity = "1";
+      bar.style.width = `${link.offsetWidth - 28}px`;
+      bar.style.transform = `translateX(${link.offsetLeft + 14}px)`;
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [active]);
 
   /* ── Track which section is in view ─────────────────────────────────── */
   useEffect(() => {
@@ -70,29 +91,25 @@ export default function Navbar() {
           <span className="from-electric via-cyan to-violet font-display grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br text-sm font-bold text-white shadow-[var(--shadow-glow)]">
             SA
           </span>
-          <span className="font-display hidden text-sm font-semibold tracking-tight sm:block">
+          <span className="font-display hidden text-sm font-semibold tracking-tight lg:block">
             {profile.name}
           </span>
         </a>
 
         {/* Desktop links */}
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul ref={list} className="relative hidden items-center gap-1 md:flex">
+          <span ref={indicator} aria-hidden className="nav-indicator" />
           {navItems.map((item) => (
             <li key={item.id}>
               <a
                 href={`#${item.id}`}
+                data-id={item.id}
                 onClick={(e) => go(e, item.id)}
                 aria-current={active === item.id ? "true" : undefined}
-                className={`relative rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
+                className={`relative block rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
                   active === item.id ? "text-electric" : "hover:text-ink text-slate-600"
                 }`}
               >
-                {active === item.id && (
-                  <span
-                    aria-hidden
-                    className="bg-electric/10 ring-electric/20 absolute inset-0 -z-10 rounded-full ring-1"
-                  />
-                )}
                 {item.label}
               </a>
             </li>
@@ -106,7 +123,7 @@ export default function Navbar() {
           {/* Mobile menu toggle */}
           <button
             type="button"
-            className="grid h-10 w-10 place-items-center rounded-xl md:hidden"
+            className="grid h-11 w-11 place-items-center rounded-xl md:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -126,7 +143,10 @@ export default function Navbar() {
 
       {/* Mobile menu panel */}
       {open && (
-        <ul id="mobile-menu" className="glass mx-auto mt-2 max-w-[96rem] rounded-2xl p-2 md:hidden">
+        <ul
+          id="mobile-menu"
+          className="mobile-menu glass mx-auto mt-2 max-w-[96rem] rounded-2xl p-2 md:hidden"
+        >
           {navItems.map((item) => (
             <li key={item.id}>
               <a

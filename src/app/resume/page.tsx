@@ -6,7 +6,7 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
-import { education, experience, profile, projects, skillGroups, summary } from "@/data/resume";
+import { education, experience, leadSkills, profile, projects, skillGroups, summary } from "@/data/resume";
 
 export const metadata: Metadata = {
   title: "Resume",
@@ -35,7 +35,8 @@ export default function ResumePage() {
         <h1 className="font-display text-4xl font-bold">{profile.name}</h1>
         <p className="mt-2 text-lg font-medium">{profile.title}</p>
         <p className="text-muted mt-2 text-sm">
-          {profile.location} | <a href={`mailto:${profile.email}`}>{profile.email}</a> |{" "}
+          {profile.location} | <a href={`tel:+${profile.phoneDigits}`}>{profile.phone}</a> |{" "}
+          <a href={`mailto:${profile.email}`}>{profile.email}</a> |{" "}
           <a href={profile.linkedin}>LinkedIn: {profile.linkedin}</a>
         </p>
       </header>
@@ -51,12 +52,20 @@ export default function ResumePage() {
         <h2 className="font-display border-b border-slate-200 pb-1 text-lg font-bold tracking-wide uppercase">
           Skills
         </h2>
-        {skillGroups.map((g) => (
-          <div key={g.title} className="mt-3">
-            <h3 className="font-semibold">{g.title}</h3>
-            <p className="text-sm leading-relaxed">{g.skills.join(", ")}</p>
+        {leadSkills.map((l) => (
+          <div key={l.title} className="mt-3">
+            <h3 className="font-semibold">{l.title}</h3>
+            <p className="text-sm leading-relaxed">{l.skills.join(", ")}</p>
           </div>
         ))}
+        {skillGroups
+          .filter((g) => !leadSkills.some((l) => l.title === g.title))
+          .map((g) => (
+            <div key={g.title} className="mt-3">
+              <h3 className="font-semibold">{g.title}</h3>
+              <p className="text-sm leading-relaxed">{g.skills.join(", ")}</p>
+            </div>
+          ))}
       </section>
 
       <section className="mt-8">
@@ -119,6 +128,8 @@ export default function ResumePage() {
         </h2>
         <p className="mt-3 text-sm">
           Email: <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          <br />
+          Mobile / WhatsApp: <a href={`tel:+${profile.phoneDigits}`}>{profile.phone}</a>
           <br />
           LinkedIn: <a href={profile.linkedin}>{profile.linkedin}</a>
         </p>

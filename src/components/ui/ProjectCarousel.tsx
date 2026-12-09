@@ -1,79 +1,55 @@
 "use client";
 /**
- * ProjectCarousel.tsx  (v3)
- * 3D card-stack / swap carousel for the Projects section.
+ * ProjectCarousel.tsx  (v8)
+ * Depth-stack carousel for the Projects section.
  *
- *   Layout ..... cards are stacked with depth: the front card is centred and
- *                full size; the next cards sit behind it, slightly smaller,
- *                shifted to the right and lower, fading with depth.
- *   Swap ....... on next, the front card flies out to the left (slight
- *                rotation) and slides round to the back of the stack, while
- *                the cards behind glide forward — driven by GSAP with a soft
- *                spring-like ease ("back"/"expo").
- *   Controls ... prev/next arrows, numbered indicators (01 / 07 + dots),
- *                keyboard ← →, touch swipe / mouse drag, autoplay (paused on
- *                hover, focus and when off-screen).
- *   Reduced .... prefers-reduced-motion → simple cross-fade, no autoplay.
- *   ATS ........ every card is rendered in the DOM (real text). Cards far
- *                behind are only visually hidden (opacity 0), and a visually
- *                hidden list repeats all project names/descriptions.
- *
- * Each card keeps the cursor-follow holo glare (same --mx/--my trick as
- * TiltCard) and the light glass style.
- *
- * TWEAK: see the STACK config.
+ *   Layout ...... all cards share one CSS grid cell, so the stage is exactly
+ *                 as tall as the TALLEST card (no fixed height, no inner
+ *                 scrollbars). The front card is full size; the next two sit
+ *                 behind it, smaller and offset to the right (depth stack).
+ *   Transition .. (GSAP, ≈0.8 s, expo/power3)
+ *                   - outgoing card recedes into the depth stack (scale down,
+ *                     shift right, dim, slight blur);
+ *                   - incoming card is revealed with a clip-path mask wipe and
+ *                     goes blur → sharp;
+ *                   - its text staggers in; its illustration moves with
+ *                     parallax (slower than the mask).
+ *   Controls .... arrows, dots with an autoplay progress line, keyboard ← →,
+ *                 drag / swipe, autoplay that pauses on hover, focus and when
+ *                 off-screen. No numbers or badges.
+ *   Reduced ..... prefers-reduced-motion → instant swap, no autoplay.
+ *   ATS ......... every card is real text in the DOM, plus an sr-only list.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { usePrefersReducedMotion } from "@/lib/hooks";
 import TechIcon from "@/components/ui/TechIcon";
+import ProjectVisual, { ACCENT } from "@/components/ui/ProjectVisuals";
 import type { Project } from "@/data/resume";
 
-const STACK = {
-  visibleBehind: 2, // cards visible behind the front one
-  // Right shift per depth step, as a FRACTION of the card width. It must be
-  // larger than the shrink caused by scaleStep so each back card peeks out.
-  offsetX: 0.06,
-  offsetXMobile: 0.045,
-  offsetY: 0, // no vertical shift: the stack stays straight and aligned
-  scaleStep: 0.05, // scale reduction per depth step
-  depthZ: 0, // no translateZ: perspective would shrink/distort the back cards
-  duration: 0.9, // s per swap
-  autoplayMs: 5500,
+const CFG = {
+  behind: 2, // cards visible behind the front one
+  offsetX: 0.035, // right shift per depth step (fraction of card width)
+  offsetXPhone: 0.024, // smaller peek on phones so the stack stays inside the page padding
+  scaleStep: 0.045,
+  duration: 0.85,
+  autoplayMs: 6500,
 };
 
-/** Decorative accent gradients cycled per card (header band). */
-const ACCENTS = [
-  "from-electric/80 via-cyan/60 to-violet/70",
-  "from-violet/80 via-electric/60 to-cyan/70",
-  "from-cyan/80 via-electric/60 to-violet/70",
-  "from-electric/80 via-violet/60 to-cyan/70",
-];
-
-/** Short line-art "system diagram" used in the card's visual panel. */
-function DiagramArt({ seed }: { seed: number }) {
-  // A tidy layered mini-architecture: 3 tiers of rounded blocks + connectors.
-  const shift = (seed % 3) * 6;
-  return (
-    <svg viewBox="0 0 320 220" aria-hidden className="h-full w-full">
-      <g fill="rgb(255 255 255 / 0.22)" stroke="rgb(255 255 255 / 0.75)" strokeWidth="1.2">
-        <rect x={110 + shift} y="18" width="100" height="34" rx="8" />
-        <rect x="50" y="92" width="80" height="34" rx="8" />
-        <rect x={190 - shift} y="92" width="80" height="34" rx="8" />
-        <rect x="30" y="166" width="70" height="32" rx="8" />
-        <rect x="125" y="166" width="70" height="32" rx="8" />
-        <rect x="220" y="166" width="70" height="32" rx="8" />
-      </g>
-      <g fill="none" stroke="rgb(255 255 255 / 0.7)" strokeWidth="1.2" strokeDasharray="4 4">
-        <path d={`M${160 + shift} 52 L${160 + shift} 72 L90 72 L90 92`} />
-        <path d={`M${160 + shift} 52 L${160 + shift} 72 L230 72 L${230 - shift} 92`} />
-        <path d="M90 126 L90 146 L65 146 L65 166" />
-        <path d="M90 126 L90 146 L160 146 L160 166" />
-        <path d={`M${230 - shift} 126 L${230 - shift} 146 L255 146 L255 166`} />
-      </g>
-    </svg>
-  );
+/** Resting pose for a card at `depth` (0 = front). */
+function pose(depth: number, cardW: number) {
+  const visible = depth <= CFG.behind;
+  return {
+    // Hidden cards park on the last visible slot so nothing overflows the page.
+    x: Math.min(depth, CFG.behind) * cardW * (cardW < 500 ? CFG.offsetXPhone : CFG.offsetX),
+    scale: 1 - Math.min(depth, CFG.behind) * CFG.scaleStep,
+    opacity: visible ? 1 - depth * 0.3 : 0,
+    filter: depth === 0 ? "blur(0px)" : `blur(${depth * 0.6}px)`,
+    clipPath: "inset(0% 0% 0% 0% round 28px)",
+    // Scale from the right edge so the receding cards peek out as a stack.
+    transformOrigin: "100% 50%",
+  };
 }
 
 export interface ProjectCarouselProps {
@@ -84,128 +60,203 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
   const total = projects.length;
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [inView, setInView] = useState(true);
+  const [inView, setInView] = useState(false);
   const reduced = usePrefersReducedMotion();
   const root = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLElement | null)[]>([]);
-  const prevIndex = useRef(0);
-  const animating = useRef(false);
-  const drag = useRef<{ x: number; y: number; active: boolean }>({ x: 0, y: 0, active: false });
+  const prev = useRef(0);
+  const dir = useRef<1 | -1>(1);
+  const tl = useRef<gsap.core.Timeline | null>(null);
+  const progress = useRef<HTMLSpanElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const shown = useRef(0);
+  const drag = useRef({ x: 0, y: 0, dx: 0, active: false });
 
   const go = useCallback(
-    (dir: 1 | -1) => {
-      if (animating.current) return;
-      setIndex((i) => (i + dir + total) % total);
+    (d: 1 | -1) => {
+      dir.current = d;
+      setIndex((i) => (i + d + total) % total);
     },
     [total],
   );
-  const goTo = useCallback((i: number) => {
-    if (animating.current) return;
-    setIndex(i);
-  }, []);
+  const goTo = useCallback(
+    (i: number) => {
+      setIndex((cur) => {
+        if (i === cur) return cur;
+        const fwd = (i - cur + total) % total;
+        dir.current = fwd <= total / 2 ? 1 : -1;
+        return i;
+      });
+    },
+    [total],
+  );
 
-  /* ── Position cards in the stack ─────────────────────────────────────── */
+  /* ── Layout + transition ─────────────────────────────────────────────── */
   useEffect(() => {
-    const mobile = window.innerWidth < 768;
+    const from = prev.current;
+    prev.current = index;
     const cardW = cards.current[0]?.offsetWidth ?? 1000;
-    const offX = cardW * (mobile ? STACK.offsetXMobile : STACK.offsetX);
-    const from = prevIndex.current;
-    const forward = (index - from + total) % total <= total / 2; // direction of travel
+    tl.current?.progress(1).kill();
 
+    // Settle every card except the incoming one at its depth pose.
     cards.current.forEach((card, i) => {
       if (!card) return;
-      const depth = (i - index + total) % total; // 0 = front
-      const wasFront = i === from && from !== index;
-      const visible = depth <= STACK.visibleBehind;
-
-      if (reduced) {
-        gsap.set(card, {
-          x: 0,
-          y: 0,
-          z: 0,
-          rotationZ: 0,
-          scale: 1,
-          opacity: depth === 0 ? 1 : 0,
-          zIndex: depth === 0 ? 10 : 1,
-          pointerEvents: depth === 0 ? "auto" : "none",
-        });
-        if (depth === 0 && from !== index) gsap.fromTo(card, { opacity: 0 }, { opacity: 1, duration: 0.5 });
-        return;
-      }
-
-      const target = {
-        x: depth * offX,
-        y: depth * STACK.offsetY,
-        z: depth * STACK.depthZ,
-        rotationZ: 0, // no tilt on resting stack (kept straight, professional)
-        scale: 1 - depth * STACK.scaleStep,
-        opacity: visible ? 1 - depth * 0.18 : 0,
-        zIndex: total - depth,
-      };
-
-      if (wasFront && forward) {
-        // Front card flies out to the left, then slips round to the back.
-        animating.current = true;
-        const tl = gsap.timeline({
-          onComplete: () => {
-            animating.current = false;
-          },
-        });
-        tl.to(card, {
-          x: -offX * 3.2,
-          y: -10,
-          rotationZ: -7,
-          scale: 0.96,
-          duration: STACK.duration * 0.45,
-          ease: "power2.in",
-          zIndex: total + 1,
-        })
-          .set(card, { zIndex: target.zIndex })
-          .to(card, {
-            x: target.x,
-            y: target.y,
-            z: target.z,
-            rotationZ: target.rotationZ,
-            scale: target.scale,
-            opacity: target.opacity,
-            duration: STACK.duration * 0.55,
-            ease: "back.out(1.2)", // ← spring-like settle
-          });
-      } else if (depth === 0 && !forward && from !== index) {
-        // Prev: the card at the back flies in from the left to the front.
-        animating.current = true;
-        gsap.fromTo(
-          card,
-          { x: -offX * 3.2, rotationZ: -7, scale: 0.96 },
-          {
-            ...target,
-            duration: STACK.duration,
-            ease: "back.out(1.3)",
-            onComplete: () => {
-              animating.current = false;
-            },
-          },
-        );
-      } else {
-        gsap.to(card, { ...target, duration: STACK.duration, ease: "expo.out" });
-      }
-      card.style.pointerEvents = depth === 0 ? "auto" : "none";
+      const depth = (i - index + total) % total;
+      card.style.zIndex = String(total - depth);
+      card.toggleAttribute("data-active", depth === 0);
       card.setAttribute("aria-hidden", depth === 0 ? "false" : "true");
+      card.inert = depth !== 0;
     });
-    prevIndex.current = index;
+
+    const incoming = cards.current[index];
+    if (!incoming) return;
+    const firstRun = from === index;
+
+    if (reduced || firstRun) {
+      cards.current.forEach((card, i) => {
+        if (card) gsap.set(card, pose((i - index + total) % total, cardW));
+      });
+      return;
+    }
+
+    const d = dir.current;
+    const t = gsap.timeline({ defaults: { duration: CFG.duration } });
+    tl.current = t;
+    // Outgoing + the rest: recede / advance through the stack.
+    cards.current.forEach((card, i) => {
+      if (!card || i === index) return;
+      const depth = (i - index + total) % total;
+      t.to(card, { ...pose(depth, cardW), ease: "power3.inOut" }, 0);
+    });
+    // Incoming: mask wipe + blur → sharp + slight scale settle.
+    incoming.style.zIndex = String(total + 1);
+    t.fromTo(
+      incoming,
+      {
+        x: 0,
+        scale: 1.03,
+        opacity: 1,
+        filter: "blur(14px)",
+        clipPath: d > 0 ? "inset(0% 0% 0% 100% round 28px)" : "inset(0% 100% 0% 0% round 28px)",
+      },
+      { ...pose(0, cardW), ease: "expo.out", duration: CFG.duration * 1.1 },
+      0.05,
+    );
+    // The mask itself sweeps on a symmetric curve so the wipe reads clearly.
+    t.to(
+      incoming,
+      { clipPath: "inset(0% 0% 0% 0% round 28px)", ease: "power3.inOut", duration: CFG.duration },
+      0.05,
+    );
+    // Illustration parallax (moves slower than the mask).
+    const art = incoming.querySelector(".project-card__art");
+    if (art)
+      t.fromTo(
+        art,
+        { xPercent: d * 14, scale: 1.08 },
+        { xPercent: 0, scale: 1, ease: "expo.out", duration: 1.2 },
+        0.05,
+      );
+    // Text stagger.
+    const lines = incoming.querySelectorAll("[data-stagger-item]");
+    t.fromTo(
+      lines,
+      { y: 22, opacity: 0 },
+      { y: 0, opacity: 1, ease: "power3.out", duration: 0.7, stagger: 0.06 },
+      0.22,
+    );
+    t.add(() => {
+      incoming.style.zIndex = String(total);
+    });
   }, [index, total, reduced]);
 
-  /* ── Autoplay (paused on hover/focus/off-screen/reduced motion) ──────── */
+  /* ── Single-column layouts: stage height follows the ACTIVE card ──────────
+     Cards share one grid cell, so by default the stage is as tall as the tallest card and
+     shorter cards would leave a blank gap. Below 1024px we animate the stage to the active
+     card's own height instead; the cards behind take the same height (overflow clipped), so
+     the depth stack stays tidy. Desktop keeps the shared-height layout untouched. */
   useEffect(() => {
-    if (reduced || paused || !inView) return;
-    const id = window.setInterval(() => go(1), STACK.autoplayMs);
-    return () => window.clearInterval(id);
-  }, [reduced, paused, inView, go]);
+    const el = stage.current;
+    const card = cards.current[index];
+    if (!el || !card) return;
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const fit = (animate: boolean) => {
+      gsap.killTweensOf(el);
+      if (!mq.matches) {
+        el.style.height = "";
+        cards.current.forEach((c) => {
+          if (c) c.style.height = "";
+        });
+        return;
+      }
+      const outgoing = cards.current[shown.current];
+      if (outgoing && outgoing !== card) outgoing.style.height = `${outgoing.offsetHeight}px`;
+      card.style.height = "";
+      const h = card.offsetHeight;
+      const pad = parseFloat(getComputedStyle(el).paddingBottom) || 0;
+      const settle = () =>
+        cards.current.forEach((c, i) => {
+          if (c && i !== index) c.style.height = `${h}px`;
+        });
+      const from = el.offsetHeight;
+      if (animate && !reduced && from > 0 && Math.abs(from - (h + pad)) > 1) {
+        gsap.fromTo(
+          el,
+          { height: from },
+          { height: h + pad, duration: 0.7, ease: "power3.inOut", onComplete: settle },
+        );
+      } else {
+        el.style.height = `${h + pad}px`;
+        settle();
+      }
+    };
+    fit(shown.current !== index);
+    shown.current = index;
+    const ro = new ResizeObserver(() => fit(false));
+    ro.observe(card);
+    const onMq = () => fit(false);
+    mq.addEventListener("change", onMq);
+    return () => {
+      ro.disconnect();
+      mq.removeEventListener("change", onMq);
+    };
+  }, [index, reduced]);
+
+  /* ── Re-pose on resize (card width changes the stack offsets) ── */
+  useEffect(() => {
+    const onResize = () => {
+      const cardW = cards.current[0]?.offsetWidth ?? 1000;
+      cards.current.forEach((card, i) => {
+        if (card) gsap.set(card, { x: pose((i - prev.current + total) % total, cardW).x });
+      });
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [total]);
+
+  /* ── Autoplay (paused on hover / focus / off-screen / reduced motion) ── */
+  useEffect(() => {
+    const bar = progress.current;
+    if (reduced || paused || !inView) {
+      if (bar) gsap.to(bar, { scaleX: 0, duration: 0.3 });
+      return;
+    }
+    const tw = bar
+      ? gsap.fromTo(
+          bar,
+          { scaleX: 0 },
+          { scaleX: 1, duration: CFG.autoplayMs / 1000, ease: "none", onComplete: () => go(1) },
+        )
+      : gsap.delayedCall(CFG.autoplayMs / 1000, () => go(1));
+    return () => {
+      tw.kill();
+    };
+  }, [reduced, paused, inView, go, index]);
 
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.3 });
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.35 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -221,24 +272,34 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
     }
   };
 
-  /* ── Drag / swipe ── */
+  /* ── Drag / swipe: the front card follows the pointer a little ── */
   const onPointerDown = (e: React.PointerEvent) => {
-    drag.current = { x: e.clientX, y: e.clientY, active: true };
+    if ((e.target as HTMLElement).closest("a, button")) return;
+    drag.current = { x: e.clientX, y: e.clientY, dx: 0, active: true };
   };
-  const onPointerUp = (e: React.PointerEvent) => {
+  const onPointerMove = (e: React.PointerEvent) => {
+    const card = e.currentTarget.querySelector<HTMLElement>(".project-card[data-active]");
+    if (card) {
+      // Cursor spotlight + illustration parallax variables.
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--sx", `${e.clientX - r.left}px`);
+      card.style.setProperty("--sy", `${e.clientY - r.top}px`);
+      card.style.setProperty("--px", (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
+      card.style.setProperty("--py", (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+    }
+    if (!drag.current.active || reduced || !card) return;
+    drag.current.dx = e.clientX - drag.current.x;
+    if (Math.abs(drag.current.dx) > 6)
+      gsap.set(card, { x: drag.current.dx * 0.35, rotation: drag.current.dx * 0.004 });
+  };
+  const endDrag = (e: React.PointerEvent) => {
     if (!drag.current.active) return;
     drag.current.active = false;
     const dx = e.clientX - drag.current.x;
     const dy = e.clientY - drag.current.y;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
-  };
-
-  /* ── Cursor-follow glare on cards ── */
-  const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    const el = e.currentTarget;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
-    el.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
+    const card = cards.current[index];
+    if (card) gsap.to(card, { x: 0, rotation: 0, duration: 0.5, ease: "power3.out" });
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
   };
 
   return (
@@ -254,12 +315,14 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
       onBlur={() => setPaused(false)}
       onKeyDown={onKeyDown}
     >
-      {/* Stage */}
       <div
+        ref={stage}
         className="project-carousel__stage"
         onPointerDown={onPointerDown}
-        onPointerUp={onPointerUp}
-        onPointerCancel={() => (drag.current.active = false)}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onPointerLeave={endDrag}
       >
         {projects.map((p, i) => (
           <article
@@ -267,51 +330,54 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
             ref={(el) => {
               cards.current[i] = el;
             }}
-            className="project-card holo glass gradient-border"
+            className="project-card spotlight"
+            style={{ ["--accent" as string]: ACCENT[i % ACCENT.length] }}
             aria-roledescription="slide"
-            aria-label={`${i + 1} of ${total}: ${p.name}`}
-            onPointerMove={onPointerMove}
+            aria-label={p.name}
           >
-            {/* Visual panel */}
-            <div className={`project-card__visual bg-gradient-to-br ${ACCENTS[i % ACCENTS.length]}`}>
-              <div className="grid-backdrop absolute inset-0 opacity-40" />
-              <div className="absolute inset-6 sm:inset-8">
-                <DiagramArt seed={i} />
+            {/* Illustration */}
+            <div className="project-card__visual" aria-hidden>
+              <div className="project-card__art">
+                <div className="project-card__parallax">
+                  <ProjectVisual index={i} />
+                </div>
               </div>
-              <span className="font-display absolute top-5 left-5 rounded-full border border-white/60 bg-white/25 px-3 py-1 text-[11px] font-semibold tracking-[0.18em] text-white uppercase backdrop-blur">
-                {i === 0 ? "Featured" : "Project"}
-              </span>
-              <span className="font-display absolute right-5 bottom-3 text-5xl font-bold text-white/85 sm:text-6xl">
-                {String(i + 1).padStart(2, "0")}
-              </span>
             </div>
 
             {/* Content */}
             <div className="project-card__body">
-              <p className="eyebrow mb-3">
-                Project {String(i + 1).padStart(2, "0")}{" "}
-                <span className="text-slate-400">/ {String(total).padStart(2, "0")}</span>
-              </p>
-              <h3 className="font-display text-ink text-2xl font-bold tracking-tight sm:text-3xl">
+              {p.role && (
+                <p data-stagger-item className="project-card__role">
+                  {p.role}
+                </p>
+              )}
+              <h3
+                data-stagger-item
+                className="font-display text-ink text-2xl leading-tight font-bold tracking-tight sm:text-[2rem]"
+              >
                 {p.name}
               </h3>
-              {p.role && <p className="text-electric mt-2 text-sm font-semibold">{p.role}</p>}
-              <p className="mt-4 text-[15px] leading-relaxed text-slate-600 sm:text-base">{p.description}</p>
-              <ul aria-label="Tech stack" className="mt-5 flex flex-wrap gap-1.5">
+              <p data-stagger-item className="mt-4 text-[15px] leading-relaxed text-slate-600 sm:text-base">
+                {p.description}
+              </p>
+              <ul data-stagger-item aria-label="Tech stack" className="plain-list tech-grid mt-6">
                 {p.tech.map((t) => (
                   <li key={t}>
                     <TechIcon label={t} />
                   </li>
                 ))}
               </ul>
-              <div className="text-muted mt-auto flex flex-wrap items-center justify-between gap-3 pt-5 text-xs">
-                <span>Platforms: {p.platforms}</span>
+              <div data-stagger-item className="project-card__meta text-muted">
+                <span className="project-card__platforms">
+                  <span className="project-card__meta-label">Platforms</span>
+                  <span>{p.platforms}</span>
+                </span>
                 {p.url && (
                   <a
                     href={p.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-electric font-semibold hover:underline"
+                    className="project-card__link font-semibold"
                   >
                     {p.url.replace("https://", "")} ↗<span className="sr-only"> (opens in a new tab)</span>
                   </a>
@@ -322,14 +388,14 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
         ))}
       </div>
 
-      {/* Controls */}
+      {/* Controls (no numbers) */}
       <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <button
             type="button"
             className="carousel-arrow"
-            onClick={() => go(-1)}
             aria-label="Previous project"
+            onClick={() => go(-1)}
           >
             <svg
               viewBox="0 0 24 24"
@@ -346,7 +412,7 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
               <path d="M12 19l-7-7 7-7" />
             </svg>
           </button>
-          <button type="button" className="carousel-arrow" onClick={() => go(1)} aria-label="Next project">
+          <button type="button" className="carousel-arrow" aria-label="Next project" onClick={() => go(1)}>
             <svg
               viewBox="0 0 24 24"
               width="20"
@@ -362,9 +428,8 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
               <path d="M12 5l7 7-7 7" />
             </svg>
           </button>
-          <p className="font-display text-ink ml-2 text-sm font-semibold tabular-nums" aria-live="polite">
-            {String(index + 1).padStart(2, "0")}
-            <span className="text-slate-400"> / {String(total).padStart(2, "0")}</span>
+          <p className="sr-only" aria-live="polite">
+            {projects[index].name}
           </p>
         </div>
         <div className="flex items-center gap-2" role="tablist" aria-label="Choose project">
@@ -374,10 +439,13 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
               type="button"
               role="tab"
               aria-selected={i === index}
-              aria-label={`Show project ${i + 1}: ${p.name}`}
+              aria-label={`Show ${p.name}`}
               onClick={() => goTo(i)}
               className={`carousel-dot ${i === index ? "carousel-dot--active" : ""}`}
-            />
+              style={{ ["--accent" as string]: ACCENT[i % ACCENT.length] }}
+            >
+              {i === index && <span ref={progress} className="carousel-dot__progress" />}
+            </button>
           ))}
         </div>
       </div>

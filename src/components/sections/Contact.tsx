@@ -1,52 +1,115 @@
 "use client";
 /**
- * Contact.tsx
- * Contact section: glass form + quick actions.
- *  - No backend: submitting opens the visitor's email app with a pre-filled
- *    message (mailto:). Swap `handleSubmit` for an API route / Formspree later if wanted.
- *  - "Copy email" copies to the clipboard with visible + screen-reader feedback.
- *  - Decorative floating glass orbs (pure CSS) beside the form.
+ * Contact.tsx  (v8)
+ * Three premium contact rows — Email, LinkedIn, Mobile / WhatsApp — with
+ * large, elegant type. Each row has its primary link plus a copy-to-clipboard
+ * button (visible + screen-reader feedback). No form: these three channels
+ * are the fastest way to reach him.
  */
 
 import { useState } from "react";
-import MagneticButton from "@/components/ui/MagneticButton";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { profile } from "@/data/resume";
 
+interface Channel {
+  id: string;
+  label: string;
+  value: string;
+  /** Text copied to the clipboard. */
+  copy: string;
+  href: string;
+  external?: boolean;
+  icon: React.ReactNode;
+  /** Secondary action (e.g. WhatsApp). */
+  extra?: { label: string; href: string };
+  accent: string;
+}
+
+const linkedinHandle = profile.linkedin.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+
+const CHANNELS: Channel[] = [
+  {
+    id: "email",
+    label: "Email",
+    value: profile.email,
+    copy: profile.email,
+    href: `mailto:${profile.email}`,
+    accent: "#3B82F6",
+    icon: (
+      <svg
+        viewBox="0 0 24 24"
+        width="22"
+        height="22"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <rect x="3" y="5" width="18" height="14" rx="3" />
+        <path d="M4 7l8 6 8-6" />
+      </svg>
+    ),
+  },
+  {
+    id: "linkedin",
+    label: "LinkedIn",
+    value: linkedinHandle,
+    copy: profile.linkedin,
+    href: profile.linkedin,
+    external: true,
+    accent: "#0A66C2",
+    icon: (
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden>
+        <path d="M6.94 8.5H3.56V20h3.38V8.5zM5.25 3a1.97 1.97 0 100 3.94 1.97 1.97 0 000-3.94zM20.44 13.2c0-3.06-1.63-4.94-4.25-4.94-1.5 0-2.5.81-2.94 1.56V8.5H9.88V20h3.37v-6.06c0-1.5.56-2.69 2.06-2.69s1.75 1.38 1.75 2.81V20h3.38v-6.8z" />
+      </svg>
+    ),
+  },
+  {
+    id: "phone",
+    label: "Mobile / WhatsApp",
+    value: profile.phone,
+    copy: profile.phone,
+    href: `tel:+${profile.phoneDigits}`,
+    accent: "#10B981",
+    extra: { label: "WhatsApp", href: `https://wa.me/${profile.phoneDigits}` },
+    icon: (
+      <svg
+        viewBox="0 0 24 24"
+        width="22"
+        height="22"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <rect x="7" y="2.5" width="10" height="19" rx="2.5" />
+        <path d="M11 18.5h2" />
+      </svg>
+    ),
+  },
+];
+
 export default function Contact() {
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<string | null>(null);
 
-  /** Builds a mailto: link from the form fields and opens it. */
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const name = String(data.get("name") ?? "");
-    const email = String(data.get("email") ?? "");
-    const message = String(data.get("message") ?? "");
-    const subject = encodeURIComponent(`Portfolio enquiry from ${name}`);
-    const body = encodeURIComponent(`${message}\n\n— ${name} (${email})`);
-    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
-  };
-
-  /** Copies the email address and shows "Copied!" for 2 s. */
-  const copyEmail = async () => {
+  /** Copies a value and shows "Copied" for 2 s. */
+  const copy = async (c: Channel) => {
     try {
-      await navigator.clipboard.writeText(profile.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      await navigator.clipboard.writeText(c.copy);
+      setCopied(c.id);
+      window.setTimeout(() => setCopied((cur) => (cur === c.id ? null : cur)), 2000);
     } catch {
-      window.location.href = `mailto:${profile.email}`;
+      window.location.assign(c.href);
     }
   };
-
-  const field =
-    "w-full rounded-xl border border-slate-200 bg-white/80 px-4 py-3 text-ink placeholder:text-slate-400 outline-none transition focus:border-electric focus:ring-4 focus:ring-electric/15";
 
   return (
     <section
       id="contact"
       aria-labelledby="contact-title"
-      className="relative mx-auto max-w-[96rem] scroll-mt-24 px-6 py-28"
+      className="relative mx-auto max-w-[96rem] scroll-mt-24 px-6 pt-28 pb-16"
     >
       <SectionHeading
         id="contact-title"
@@ -54,92 +117,71 @@ export default function Contact() {
         eyebrow="Contact"
         title="Let's build something"
         accent="remarkable."
-        intro="Open to senior engineering and technical leadership roles. The fastest way to reach me is email or LinkedIn."
+        intro="Open to senior engineering, solution architecture and delivery leadership roles. Reach me directly on any of these."
       />
 
-      <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
-        {/* ── Form ─────────────────────────────────────────────── */}
-        <form data-reveal onSubmit={handleSubmit} className="glass grid gap-4 rounded-3xl p-7 sm:p-9">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="grid gap-1.5 text-sm font-medium text-slate-700">
-              Name
-              <input name="name" required autoComplete="name" className={field} placeholder="Your name" />
-            </label>
-            <label className="grid gap-1.5 text-sm font-medium text-slate-700">
-              Email
-              <input
-                name="email"
-                type="email"
-                required
-                autoComplete="email"
-                className={field}
-                placeholder="you@company.com"
-              />
-            </label>
-          </div>
-          <label className="grid gap-1.5 text-sm font-medium text-slate-700">
-            Message
-            <textarea
-              name="message"
-              required
-              rows={5}
-              className={field}
-              placeholder="Tell me about the role or project…"
-            />
-          </label>
-          <div className="pt-2">
-            <MagneticButton>
-              <button type="submit" className="btn-primary">
-                Send message <span aria-hidden>↗</span>
-              </button>
-            </MagneticButton>
-          </div>
-        </form>
-
-        {/* ── Quick actions + floating ornament ───────────────── */}
-        <div data-reveal data-reveal-delay="0.1" className="relative flex flex-col justify-center gap-4">
-          <div
-            aria-hidden
-            className="from-cyan/40 to-violet/40 pointer-events-none absolute -top-6 right-4 h-28 w-28 animate-[float-slow_7s_ease-in-out_infinite] rounded-full border border-white bg-gradient-to-br blur-[1px] backdrop-blur-xl"
-          />
-          <div
-            aria-hidden
-            className="from-electric/40 to-cyan/30 pointer-events-none absolute right-24 bottom-0 h-14 w-14 animate-[float-slow_5s_ease-in-out_infinite_reverse] rounded-full border border-white bg-gradient-to-br"
-          />
-
-          <div className="glass relative rounded-3xl p-7">
-            <p className="text-muted text-sm">Email</p>
-            <a
-              href={`mailto:${profile.email}`}
-              className="font-display text-ink hover:text-electric mt-1 block text-lg font-semibold break-all"
-            >
-              {profile.email}
-            </a>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <button type="button" onClick={copyEmail} className="glass btn-ghost !px-5 !py-2.5">
-                {copied ? "Copied!" : "Copy email"}
-              </button>
-              <a
-                href={profile.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="glass btn-ghost !px-5 !py-2.5"
+      <ul className="grid gap-5 lg:grid-cols-3" data-stagger="0.1">
+        {CHANNELS.map((c) => (
+          <li
+            key={c.id}
+            data-reveal
+            className="contact-card glass spotlight group relative flex flex-col overflow-hidden rounded-[1.75rem] p-7 sm:p-8"
+            style={{ ["--accent" as string]: c.accent }}
+          >
+            <div className="flex items-center justify-between gap-4">
+              <span aria-hidden className="contact-card__icon">
+                {c.icon}
+              </span>
+              <button
+                type="button"
+                onClick={() => copy(c)}
+                className="contact-card__copy"
+                aria-label={`Copy ${c.label}`}
               >
-                LinkedIn ↗
-              </a>
+                {copied === c.id ? "Copied" : "Copy"}
+              </button>
             </div>
-            {/* Announce the copy result to screen readers */}
-            <p aria-live="polite" className="sr-only">
-              {copied ? "Email address copied to clipboard" : ""}
-            </p>
-          </div>
-
-          <div className="glass relative rounded-3xl p-7">
-            <p className="text-muted text-sm">Based in</p>
-            <p className="font-display text-ink mt-1 text-lg font-semibold">{profile.location}</p>
-          </div>
-        </div>
-      </div>
+            <p className="eyebrow mt-8 !text-slate-500">{c.label}</p>
+            <a
+              href={c.href}
+              {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              className="contact-card__value font-display"
+            >
+              {c.value}
+              {c.external && <span className="sr-only"> (opens in a new tab)</span>}
+            </a>
+            <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-7 text-sm font-semibold">
+              <a
+                href={c.href}
+                {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                className="contact-card__action"
+              >
+                {c.id === "email" ? "Send an email" : c.id === "linkedin" ? "View profile" : "Call"}
+                <span aria-hidden> →</span>
+              </a>
+              {c.extra && (
+                <a
+                  href={c.extra.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="contact-card__action"
+                >
+                  {c.extra.label}
+                  <span aria-hidden> →</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {/* Announce copy results to screen readers */}
+      <p aria-live="polite" className="sr-only">
+        {copied ? `${CHANNELS.find((c) => c.id === copied)?.label} copied to clipboard` : ""}
+      </p>
+      <p data-reveal className="text-muted mt-8 text-sm">
+        Based in {profile.location}.
+      </p>
     </section>
   );
 }

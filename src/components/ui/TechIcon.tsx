@@ -1,6 +1,6 @@
 /**
  * TechIcon.tsx
- * A technology pill: brand logo (simple-icons, inline SVG) + label.
+ * A technology item (plain text, v3.1): brand logo (simple-icons, inline SVG) + label.
  * Falls back to a gradient monogram when no logo exists for that technology.
  */
 
@@ -12,7 +12,7 @@ export interface TechIconProps {
   className?: string;
 }
 
-/** Logo + label chip used in skills and project cards. */
+/** Logo + label (no pill/border/fill) used in skills and project cards. */
 export default function TechIcon({ label, className = "" }: TechIconProps) {
   const icon = techIconFor(label);
   // Some brand colours (Express, Angular) are near-black — fine on white.

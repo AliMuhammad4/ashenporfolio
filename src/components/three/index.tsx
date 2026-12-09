@@ -8,9 +8,6 @@
 
 import dynamic from "next/dynamic";
 
-/** Full-page flowing pastel shader background. */
-export const FlowBackground = dynamic(() => import("./FlowBackground"), { ssr: false });
-
 /** v4 isometric "living system architecture" (hero + skills exploded view). */
 export const ArchitectureScene = dynamic(() => import("./ArchitectureScene"), { ssr: false });
 

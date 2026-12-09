@@ -23,6 +23,8 @@ export default function IntroLoader() {
   useEffect(() => {
     const seen = sessionStorage.getItem("intro-seen") === "1";
     sessionStorage.setItem("intro-seen", "1");
+    // Tells RevealManager whether to hold the hero reveal until the overlay fades.
+    document.documentElement.dataset.intro = seen ? "skip" : "play";
     const t1 = setTimeout(() => setPhase("fade"), seen ? 0 : SHOW_MS);
     const t2 = setTimeout(() => setPhase("gone"), (seen ? 0 : SHOW_MS) + FADE_MS);
     return () => {

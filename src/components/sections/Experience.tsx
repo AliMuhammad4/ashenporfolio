@@ -71,7 +71,7 @@ export default function Experience() {
         eyebrow="Experience"
         title="A decade of"
         accent="shipping & leading."
-        intro="From intern to co-founder and technical lead — six roles, one through-line: building products that scale."
+        intro="From IT intern to co-founder and senior project manager — six roles, one through-line: building products that scale."
       />
 
       <ol ref={root} className="relative">

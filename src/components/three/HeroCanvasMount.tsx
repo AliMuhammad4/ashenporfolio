@@ -31,7 +31,7 @@ export default function HeroCanvasMount() {
   // desktop, upper area on phones) — it does not travel behind other sections.
   void mobile;
   // No pointer-events-none: hovering a block should show its tooltip.
-  const wrapper = "absolute inset-0";
+  const wrapper = "hero-canvas absolute inset-0";
 
   return (
     // FIXED layer behind all page content (-z-[5]) so the atom travels with the scroll story.

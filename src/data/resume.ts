@@ -6,7 +6,7 @@
  * read from here — edit this file and the whole site updates.
  *
  * Rule: only facts from Syed Ahsan Ali's resume. No invented metrics/links.
- * The phone number is intentionally omitted because the site is public.
+ * The phone number is shown (Contact + /resume) at the owner's request.
  */
 
 /* ----------------------------------------------------------------------------
@@ -19,10 +19,18 @@ export interface Profile {
   name: string;
   /** Professional positioning line under the name. */
   title: string;
+  /** Hero role line (the three hats he wears, all resume-backed). */
+  roleLine: string;
+  /** Supporting line under the role line. */
+  roleSupport: string;
   /** One-sentence hero tagline. */
   tagline: string;
   location: string;
   email: string;
+  /** Phone in display form, e.g. "+92 303 0266005". */
+  phone: string;
+  /** Phone in E.164 digits (no "+"/spaces), used for tel: and wa.me links. */
+  phoneDigits: string;
   linkedin: string;
   /** Public path of the downloadable PDF resume (inside /public). */
   resumePdf: string;
@@ -95,23 +103,82 @@ export interface Education {
 
 export const profile: Profile = {
   name: "Syed Ahsan Ali",
-  title: "Senior Software Engineer | Frontend Architect | Full-Stack & AI Solutions Lead",
+  title: "Senior Software Engineer | Solution Architect | Project & Delivery Lead",
+  // Resume: "Solution Architect and Full-Stack Lead" (PITB), "Senior Project Manager"
+  // (Senarios), "Co-Founder & Project Manager" (Mettlesol).
+  roleLine: "Senior Software Engineer · Solution Architect · Project & Delivery Lead",
+  roleSupport:
+    "Owns system architecture across frontend, backend and AI services, and leads cross-functional teams from sprint planning to on-time release.",
   tagline:
     "10 years building and scaling modern web applications, from frontend architecture to AI-powered platforms.",
   location: "Lahore, Pakistan",
   email: "syedahsanali995@gmail.com",
+  phone: "+92 303 0266005",
+  phoneDigits: "923030266005",
   linkedin: "https://www.linkedin.com/in/syed-ahsan-ali-60644513a/",
   resumePdf: "/Syed-Ahsan-Ali-Resume.pdf",
 };
 
 export const summary =
-  "Frontend / Web Development Lead with 10 years of experience building and scaling modern web applications. Proven expertise in frontend architecture, component-driven design, and performance optimization across complex systems. Strong background in leading cross-functional teams, setting coding standards, and driving best practices for UI/UX, accessibility, and maintainability. Hands-on with modern JavaScript frameworks and tooling, while actively mentoring developers and ensuring timely, high-quality delivery. Seeking a leadership role where technical depth and execution excellence drive business impact.";
+  "Senior Software Engineer with 10 years of experience building and scaling modern web applications, from frontend architecture to AI-powered platforms. Deep expertise in component-driven design, performance optimization and system architecture across complex, production-scale systems. Leads cross-functional teams, sets coding standards and drives best practices for UI/UX, accessibility and maintainability, while mentoring developers and delivering high-quality work on time. Seeking a senior engineering or technical leadership role where technical depth and execution excellence drive business impact.";
 
 export const stats: Stat[] = [
   { value: 10, suffix: "+", label: "Years building web applications" },
   { value: 25, suffix: "+", label: "Engineers, designers & QA led" },
   { value: 10, prefix: "<", suffix: " min", label: "Bot deployment time (FlexAgents)" },
   { value: 7, label: "Featured projects delivered" },
+];
+
+/** A large "lead" capability card shown first in the Skills section. */
+export interface LeadSkill {
+  title: string;
+  /** One-line summary (resume wording). */
+  summary: string;
+  skills: string[];
+  /** Where the resume shows this capability (role — company / project). */
+  proof: string[];
+}
+
+/**
+ * The two lead capabilities (Solution Architecture, Project & Delivery
+ * Management). Every line is taken from resume bullets / core skills.
+ */
+export const leadSkills: LeadSkill[] = [
+  {
+    title: "Solution Architecture",
+    summary:
+      "Owns system architecture across frontend, backend and AI services, from requirement discovery and system design to production deployment.",
+    skills: [
+      "System design across frontend, backend & AI services",
+      "Microservices architecture & service communication",
+      "Web application design & scalability",
+      "AWS cloud infrastructure (EC2, ECS, Lambda, S3, CloudFront, RDS, SNS, API Gateway)",
+      "API design, development & integration",
+      "Authentication & role-based access control",
+      "CI/CD with automated testing, deployment & rollback",
+      "Frontend architecture & technical leadership",
+    ],
+    proof: [
+      "Solution Architect & Full-Stack Lead — PITB Call Center Transformation",
+      "Modular RAG chatbot architecture — Senarios",
+    ],
+  },
+  {
+    title: "Project & Delivery Management",
+    summary:
+      "Leads cross-functional teams through planning, estimation and sprint execution to on-time, within-budget delivery.",
+    skills: [
+      "Agile / Scrum methodologies",
+      "Sprint planning, estimation & road-mapping",
+      "Backlog grooming & sprint execution",
+      "Stakeholder communication & requirement analysis",
+      "Cross-functional team leadership (teams of 25+)",
+      "Release management & production readiness",
+      "Code reviews, mentorship & quality assurance",
+      "Engineering processes, coding standards & review workflows",
+    ],
+    proof: ["Senior Project Manager — Senarios", "Co-Founder & Project Manager — Mettlesol"],
+  },
 ];
 
 export const skillGroups: SkillGroup[] = [
@@ -221,7 +288,7 @@ export const sphereSkills: string[] = [
 export const experience: Role[] = [
   {
     company: "Senarios",
-    role: "Senior Project Manager / Technical Lead",
+    role: "Senior Project Manager",
     start: "June 2024",
     end: "Present",
     summary:

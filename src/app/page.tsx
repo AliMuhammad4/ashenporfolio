@@ -6,6 +6,8 @@
 
 import Footer from "@/components/layout/Footer";
 import IntroLoader from "@/components/layout/IntroLoader";
+import CardSpotlight from "@/components/layout/CardSpotlight";
+import RevealManager from "@/components/layout/RevealManager";
 import ScrollProgress from "@/components/layout/ScrollProgress";
 import Navbar from "@/components/layout/Navbar";
 import Contact from "@/components/sections/Contact";
@@ -37,6 +39,9 @@ export default function Home() {
         <Contact />
       </main>
       <Footer />
+      {/* Last: its effect runs after the whole page has hydrated. */}
+      <RevealManager />
+      <CardSpotlight />
     </>
   );
 }
